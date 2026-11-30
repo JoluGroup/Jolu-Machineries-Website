@@ -108,3 +108,10 @@ test("H6: products controls row can shrink on narrow screens", () => {
   assert.match(src, /className="pl-10 w-full sm:w-64"/)
   assert.doesNotMatch(src, /className="pl-10 w-64"/)
 })
+
+test("Team modal returns focus to the opening card on close (H7d, source-level)", () => {
+  const src = read("src/pages/Team.tsx")
+  assert.match(src, /openerRef\.current = document\.activeElement/, "opener recorded on open")
+  assert.match(src, /onCloseAutoFocus=\{\(e\) => \{ e\.preventDefault\(\); openerRef\.current\?\.focus\(\); \}\}/, "focus returned on close")
+  assert.doesNotMatch(src, /setSelectedMember=\{setSelectedMember\}/, "cards open through openMember")
+})

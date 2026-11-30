@@ -1,5 +1,5 @@
 import ResponsiveImage from "@/components/ResponsiveImage";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -130,6 +130,12 @@ const TeamCard = ({ member, setSelectedMember }) => (
    ========================= */
 const Team = () => {
   const [selectedMember, setSelectedMember] = useState(null);
+  // Team opens the dialog from a card (no DialogTrigger), so Radix has no trigger to refocus: remember the opener ourselves.
+  const openerRef = useRef<HTMLElement | null>(null);
+  const openMember = (member) => {
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSelectedMember(member);
+  };
 
   const grouped = {
     executives: teamMembers.filter((m) => m.tier === "executives"),
@@ -166,7 +172,7 @@ const Team = () => {
             </h2>
             <div className="flex justify-center flex-wrap gap-6 sm:gap-8">
               {grouped.executives.map((m, i) => (
-                <TeamCard key={i} member={m} setSelectedMember={setSelectedMember} />
+                <TeamCard key={i} member={m} setSelectedMember={openMember} />
               ))}
             </div>
           </section>
@@ -178,7 +184,7 @@ const Team = () => {
             </h2>
             <div className="flex justify-center flex-wrap gap-6 sm:gap-8">
               {grouped.management.map((m, i) => (
-                <TeamCard key={i} member={m} setSelectedMember={setSelectedMember} />
+                <TeamCard key={i} member={m} setSelectedMember={openMember} />
               ))}
             </div>
           </section>
@@ -190,16 +196,18 @@ const Team = () => {
             </h2>
             <div className="flex justify-center flex-wrap gap-6 sm:gap-8">
               {grouped.operations.map((m, i) => (
-                <TeamCard key={i} member={m} setSelectedMember={setSelectedMember} />
+                <TeamCard key={i} member={m} setSelectedMember={openMember} />
               ))}
             </div>
           </section>
         </div>
 
-        {/* Modal: Radix Dialog supplies role="dialog", aria-modal, Escape, focus trap, focus restoration and a named close button. */}
+        {/* Modal: Radix Dialog supplies role="dialog", aria-modal, Escape, focus trap and a named close button; focus is returned to the opening card via onCloseAutoFocus (Radix only restores to a DialogTrigger). */}
         <Dialog open={Boolean(selectedMember)} onOpenChange={(open) => { if (!open) setSelectedMember(null); }}>
           {selectedMember && (
-            <DialogContent className="max-w-xl sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-zinc-800 rounded-xl p-4 sm:p-6">
+            <DialogContent
+              onCloseAutoFocus={(e) => { e.preventDefault(); openerRef.current?.focus(); }}
+              className="max-w-xl sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-zinc-800 rounded-xl p-4 sm:p-6">
               <DialogDescription className="sr-only">Team member profile</DialogDescription>
               <div className="flex flex-col md:flex-row gap-4 sm:gap-6 items-center">
                 <div className="w-full md:w-[40%] h-48 sm:h-60 bg-gray-100 dark:bg-zinc-700 rounded-lg overflow-hidden flex items-center justify-center">
