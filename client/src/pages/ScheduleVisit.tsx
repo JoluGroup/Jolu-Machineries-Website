@@ -64,7 +64,7 @@ export default function ScheduleVisit() {
   return (
     <>
       <Header />
-      <section className="min-h-screen bg-white dark:bg-zinc-900 py-16 px-4">
+      <main id="main-content" tabIndex={-1} className="min-h-screen bg-white dark:bg-zinc-900 py-16 px-4">
         <div className="max-w-3xl mx-auto">
           <h1 className="text-5xl font-bold text-center text-primary mb-4">
             Schedule a Visit
@@ -81,8 +81,9 @@ export default function ScheduleVisit() {
             {/* Contact Info */}
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium">Full Name *</label>
+                <label htmlFor="schedule-name" className="block text-sm font-medium">Full Name *</label>
                 <Input
+                  id="schedule-name"
                   name="name"
                   placeholder="Your full name"
                   value={form.name}
@@ -94,8 +95,9 @@ export default function ScheduleVisit() {
                 <FieldError errors={fieldErrors} name="name" idPrefix={ID} />
               </div>
               <div>
-                <label className="block text-sm font-medium">Email *</label>
+                <label htmlFor="schedule-email" className="block text-sm font-medium">Email *</label>
                 <Input
+                  id="schedule-email"
                   name="email"
                   type="email"
                   placeholder="you@example.com"
@@ -108,8 +110,9 @@ export default function ScheduleVisit() {
                 <FieldError errors={fieldErrors} name="email" idPrefix={ID} />
               </div>
               <div>
-                <label className="block text-sm font-medium">Phone *</label>
+                <label htmlFor="schedule-phone" className="block text-sm font-medium">Phone *</label>
                 <Input
+                  id="schedule-phone"
                   name="phone"
                   type="tel"
                   placeholder="+254 XXX XXX XXX"
@@ -125,10 +128,11 @@ export default function ScheduleVisit() {
               {/* Date + Time */}
               <div className="grid grid-cols-2 gap-2 col-span-2">
                 <div>
-                  <label className="block text-sm font-medium">
+                  <label htmlFor="schedule-preferredDate" className="block text-sm font-medium">
                     Preferred Date *
                   </label>
                   <Input
+                    id="schedule-preferredDate"
                     name="preferredDate"
                     type="date"
                     value={form.preferredDate}
@@ -140,10 +144,11 @@ export default function ScheduleVisit() {
                   <FieldError errors={fieldErrors} name="preferredDate" idPrefix={ID} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium">
+                  <label htmlFor="schedule-preferredTime" className="block text-sm font-medium">
                     Preferred Time *
                   </label>
                   <Input
+                    id="schedule-preferredTime"
                     name="preferredTime"
                     type="time"
                     value={form.preferredTime}
@@ -159,7 +164,7 @@ export default function ScheduleVisit() {
 
             {/* Product */}
             <div>
-              <label className="block text-sm font-medium">Product *</label>
+              <label htmlFor="schedule-product" className="block text-sm font-medium">Product *</label>
               <Select
                 value={form.product}
                 onValueChange={(v) => {
@@ -167,7 +172,7 @@ export default function ScheduleVisit() {
                   clearFieldError("product");
                 }}
               >
-                <SelectTrigger aria-label="Product" aria-required="true" {...errorProps(fieldErrors, "product", ID)}>
+                <SelectTrigger id="schedule-product" aria-label="Product" aria-required="true" {...errorProps(fieldErrors, "product", ID)}>
                   <SelectValue placeholder="Select a product" />
                 </SelectTrigger>
                 <SelectContent>
@@ -183,10 +188,11 @@ export default function ScheduleVisit() {
 
             {/* Notes */}
             <div>
-              <label className="block text-sm font-medium">
+              <label htmlFor="schedule-notes" className="block text-sm font-medium">
                 Notes (optional)
               </label>
               <Textarea
+                id="schedule-notes"
                 name="notes"
                 placeholder="Anything else we should know?"
                 maxLength={2000}
@@ -203,7 +209,7 @@ export default function ScheduleVisit() {
             </Button>
           </form>
         </div>
-      </section>
+      </main>
       <Footer />
     </>
   );

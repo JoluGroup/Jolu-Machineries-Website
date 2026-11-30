@@ -144,8 +144,9 @@ const ContactSection = () => {
                     <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isSubmitting}>
                       <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block mb-2 font-medium">Full Name *</label>
+                          <label htmlFor={`${ID}-name`} className="block mb-2 font-medium">Full Name *</label>
                           <Input
+                            id={`${ID}-name`}
                             name="name"
                             value={formData.name}
                             onChange={handleInputChange}
@@ -156,8 +157,9 @@ const ContactSection = () => {
                           <FieldError errors={fieldErrors} name="name" idPrefix={ID} />
                         </div>
                         <div>
-                          <label className="block mb-2 font-medium">Email Address *</label>
+                          <label htmlFor={`${ID}-email`} className="block mb-2 font-medium">Email Address *</label>
                           <Input
+                            id={`${ID}-email`}
                             name="email"
                             type="email"
                             value={formData.email}
@@ -169,8 +171,9 @@ const ContactSection = () => {
                           <FieldError errors={fieldErrors} name="email" idPrefix={ID} />
                         </div>
                         <div>
-                          <label className="block mb-2 font-medium">Phone Number *</label>
+                          <label htmlFor={`${ID}-phone`} className="block mb-2 font-medium">Phone Number *</label>
                           <Input
+                            id={`${ID}-phone`}
                             name="phone"
                             value={formData.phone}
                             onChange={handleInputChange}
@@ -181,12 +184,12 @@ const ContactSection = () => {
                           <FieldError errors={fieldErrors} name="phone" idPrefix={ID} />
                         </div>
                         <div>
-                          <label className="block mb-2 font-medium">County *</label>
+                          <label htmlFor={`${ID}-county`} className="block mb-2 font-medium">County *</label>
                           <Select
                             value={formData.county}
                             onValueChange={(value) => { setFormData((s) => ({ ...s, county: value })); clearFieldError("county"); }}
                           >
-                            <SelectTrigger aria-label="County" aria-required="true" {...errorProps(fieldErrors, "county", ID)}>
+                            <SelectTrigger id={`${ID}-county`} aria-label="County" aria-required="true" {...errorProps(fieldErrors, "county", ID)}>
                               <SelectValue placeholder="Select County" />
                             </SelectTrigger>
                             <SelectContent className="max-h-60 overflow-y-auto">
@@ -200,8 +203,9 @@ const ContactSection = () => {
                           <FieldError errors={fieldErrors} name="county" idPrefix={ID} />
                         </div>
                         <div className="md:col-span-2">
-                          <label className="block mb-2 font-medium">Area/Town *</label>
+                          <label htmlFor={`${ID}-area`} className="block mb-2 font-medium">Area/Town *</label>
                           <Input
+                            id={`${ID}-area`}
                             name="area"
                             value={formData.area}
                             onChange={handleInputChange}
@@ -212,12 +216,12 @@ const ContactSection = () => {
                           <FieldError errors={fieldErrors} name="area" idPrefix={ID} />
                         </div>
                         <div className="md:col-span-2">
-                          <label className="block mb-2 font-medium">Product Interest</label>
+                          <label htmlFor={`${ID}-productInterest`} className="block mb-2 font-medium">Product Interest</label>
                           <Select
                             value={formData.productInterest || ""}
                             onValueChange={(value) => setFormData((s) => ({ ...s, productInterest: value }))}
                           >
-                            <SelectTrigger aria-label="Product Interest">
+                            <SelectTrigger id={`${ID}-productInterest`} aria-label="Product Interest">
                               <SelectValue placeholder="Select product category" />
                             </SelectTrigger>
                             <SelectContent>
@@ -232,8 +236,9 @@ const ContactSection = () => {
                       </div>
 
                       <div>
-                        <label className="block mb-2 font-medium">Message *</label>
+                        <label htmlFor={`${ID}-message`} className="block mb-2 font-medium">Message *</label>
                         <Textarea
+                          id={`${ID}-message`}
                           name="message"
                           value={formData.message}
                           onChange={handleInputChange}

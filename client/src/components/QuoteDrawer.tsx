@@ -130,8 +130,9 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
         <form onSubmit={handleSubmit} className="mt-4 grid gap-3 text-left" aria-busy={isSubmitting}>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1 text-sm font-medium">Full Name *</label>
+              <label htmlFor={`${ID}-name`} className="block mb-1 text-sm font-medium">Full Name *</label>
               <Input
+                id={`${ID}-name`}
                 name="name"
                 placeholder="Your full name"
                 required
@@ -142,8 +143,9 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
               <FieldError errors={fieldErrors} name="name" idPrefix={ID} />
             </div>
             <div>
-              <label className="block mb-1 text-sm font-medium">Email *</label>
+              <label htmlFor={`${ID}-email`} className="block mb-1 text-sm font-medium">Email *</label>
               <Input
+                id={`${ID}-email`}
                 name="email"
                 type="email"
                 placeholder="you@example.com"
@@ -158,8 +160,9 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block mb-1 text-sm font-medium">Phone *</label>
+              <label htmlFor={`${ID}-phone`} className="block mb-1 text-sm font-medium">Phone *</label>
               <Input
+                id={`${ID}-phone`}
                 name="phone"
                 type="tel"
                 placeholder="+254 XXX XXX XXX"
@@ -171,7 +174,7 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
               <FieldError errors={fieldErrors} name="phone" idPrefix={ID} />
             </div>
             <div>
-              <label className="block mb-1 text-sm font-medium">County *</label>
+              <label htmlFor={`${ID}-county`} className="block mb-1 text-sm font-medium">County *</label>
               <Select
                 value={form.county || undefined}
                 onValueChange={(v) => {
@@ -179,7 +182,7 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
                   clearFieldError("county");
                 }}
               >
-                <SelectTrigger aria-label="County" aria-required="true" {...errorProps(fieldErrors, "county", ID)}>
+                <SelectTrigger id={`${ID}-county`} aria-label="County" aria-required="true" {...errorProps(fieldErrors, "county", ID)}>
                   <SelectValue placeholder="Select County" />
                 </SelectTrigger>
                 <SelectContent className="max-h-60 overflow-y-auto">
@@ -195,8 +198,9 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
           </div>
 
           <div>
-            <label className="block mb-1 text-sm font-medium">Area/Town *</label>
+            <label htmlFor={`${ID}-area`} className="block mb-1 text-sm font-medium">Area/Town *</label>
             <Input
+              id={`${ID}-area`}
               name="area"
               placeholder="e.g., Kilimani, Ruaka"
               required
@@ -208,12 +212,12 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
           </div>
 
           <div>
-            <label className="block mb-1 text-sm font-medium">Product Interest</label>
+            <label htmlFor={`${ID}-productInterest`} className="block mb-1 text-sm font-medium">Product Interest</label>
             <Select
               value={form.productInterest || undefined}
               onValueChange={(v) => setForm((s) => ({ ...s, productInterest: v }))}
             >
-                <SelectTrigger aria-label="Product Interest">
+                <SelectTrigger id={`${ID}-productInterest`} aria-label="Product Interest">
                   <SelectValue placeholder="Select product category" />
               </SelectTrigger>
               <SelectContent>
@@ -227,8 +231,9 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
           </div>
 
           <div>
-            <label className="block mb-1 text-sm font-medium">Message *</label>
+            <label htmlFor={`${ID}-message`} className="block mb-1 text-sm font-medium">Message *</label>
             <Textarea
+              id={`${ID}-message`}
               name="message"
               placeholder="Describe your needs (at least 10 characters)"
               minLength={10}

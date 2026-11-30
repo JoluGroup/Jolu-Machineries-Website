@@ -520,8 +520,8 @@ const ProductsSection = () => {
             ))}
           </div>
 
-          <div className="flex gap-4 ml-auto">
-            <div className="relative">
+          <div className="flex w-full justify-end gap-4 lg:w-auto lg:ml-auto">
+            <div className="relative min-w-0 flex-1 sm:flex-none">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
               <Input
                 placeholder="Search products..."
@@ -530,7 +530,7 @@ const ProductsSection = () => {
                   setSearchTerm(e.target.value);
                   setVisibleCount(6); // Reset on search
                 }}
-                className="pl-10 w-64"
+                className="pl-10 w-full sm:w-64"
               />
             </div>
             <div className="flex border border-border rounded-lg overflow-hidden">

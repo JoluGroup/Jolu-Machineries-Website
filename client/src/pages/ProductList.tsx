@@ -46,7 +46,7 @@ const ProductList = () => {
   return (
     <>
       <Header />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* One h1 per route (M2-SEO-01); visually hidden so the established design is unchanged. */}
         <h1 className="sr-only">Zoomlion Tractors, Harvesters &amp; Farm Implements</h1>
         <section className="p-8 space-y-12">
