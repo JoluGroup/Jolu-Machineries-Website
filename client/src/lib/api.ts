@@ -9,7 +9,7 @@ export type FieldName =
   | "preferredDate" | "preferredTime" | "product" | "notes"
 
 export type SubmitOutcome =
-  | { kind: "received" }                               // 201: stored and staff notified
+  | { kind: "received" }                               // 201 with ok:true (or 200 ok:true): stored and staff notified
   | { kind: "duplicate" }                              // 200 duplicate:true / already_subscribed: stored earlier
   | { kind: "saved_not_notified" }                     // 502 notification_failed: STORED, staff email failed
   | { kind: "invalid"; fields: FieldName[] }           // 400 validation (field names only, never messages)
@@ -20,7 +20,7 @@ export type SubmitOutcome =
   | { kind: "network" }                                // request never reached the server
   | { kind: "timeout" }                                // no answer in time: may or may not have been stored
   | { kind: "misconfigured" }                          // VITE_API_BASE missing/invalid: nothing was sent
-  | { kind: "unexpected"; status?: number }            // anything else (e.g. 500)
+  | { kind: "unexpected"; status?: number }            // anything else (e.g. 500, or a 2xx whose body is not the contract: delivery unconfirmed)
 
 export const KNOWN_FIELDS: readonly FieldName[] = [
   "name", "email", "phone", "county", "area", "productInterest", "message", "preferredDate", "preferredTime", "product", "notes",
@@ -51,7 +51,10 @@ export const API_BASE: string | null = resolveApiBase(readEnvBase())
 export function classifyResponse(status: number, body: unknown): SubmitOutcome {
   const json = (body && typeof body === "object" ? body : {}) as Record<string, unknown>
   const code = typeof json.code === "string" ? json.code : ""
-  if (status === 201) return { kind: "received" }
+  // 201 is only a confirmed receipt when the body carries the server contract (ok:true). A 201 without it (an intercepting
+  // proxy, a misrouted static host, a changed backend) is unconfirmed: report it as "unexpected" so the customer is not
+  // told the request was received, nor told it failed (see describeOutcome: no claim either way, check before resending).
+  if (status === 201) return json.ok === true ? { kind: "received" } : { kind: "unexpected", status }
   if (status === 200) {
     if (json.ok === true && (json.duplicate === true || json.status === "already_subscribed")) return { kind: "duplicate" }
     if (json.ok === true) return { kind: "received" }
