@@ -51,7 +51,7 @@ Other processing:
 - **Logs:** structured logs contain request IDs, route names and sanitised error categories. Form field values, connection strings and error messages are not logged. Render log retention is not documented here. **[OWNER]**
 - **Retention:** none implemented. Quotes, contacts, schedules and subscribers are kept indefinitely. **[OWNER][LEGAL]** decide periods.
 - **Deletion:** no deletion routine and no data-subject request process implemented. **[OWNER][LEGAL]**
-- **Unsubscribe:** **none.** There is no unsubscribe endpoint, no unsubscribe link and no record of the consent wording shown at sign-up. The footer subscribe form shows no consent or marketing notice today.
+- **Unsubscribe:** **none.** There is no unsubscribe endpoint, no unsubscribe link and no record of the consent wording shown at sign-up. (Historical, before the newsletter was disabled: the former footer subscribe form showed no consent or marketing notice. The form is currently removed and the endpoint disabled.)
 - **Processors / hosting** (from the handover; to be confirmed **[OWNER]**):
   - MongoDB Atlas, AWS Frankfurt (EU), database
   - Render, Frankfurt, API hosting
@@ -63,7 +63,7 @@ Other processing:
 
 ## 3. Recommended unsubscribe design (NOT implemented; needs owner approval and a new server secret)
 
-1. Store `consentText`, `consentVersion` and `source` with each subscriber at sign-up. Show a short consent line under the footer form; the wording is **[OWNER][LEGAL]**.
+1. Store `consentText`, `consentVersion` and `source` with each subscriber at sign-up. (Future, on reactivation only.) Show a short consent line under the sign-up form; the wording is **[OWNER][LEGAL]**.
 2. Generate an unsubscribe link per subscriber: `https://<api>/api/unsubscribe?e=<email>&t=<HMAC-SHA256(email, UNSUBSCRIBE_SECRET)>`. This needs a new environment secret, `UNSUBSCRIBE_SECRET`, on Render **[OWNER]**.
 3. `GET` shows a confirmation page and `POST` performs the action. This protects against link-prefetching scanners.
 4. On unsubscribe, either delete the record, or keep a suppression entry (hashed email) so the address is not re-added. Which one is a **[LEGAL]** decision.

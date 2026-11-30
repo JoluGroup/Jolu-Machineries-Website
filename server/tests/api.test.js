@@ -191,3 +191,9 @@ test("quotation, contact and schedule still work while the newsletter is disable
   assert.equal(s.mailer.sent.length, 2); assert.equal((s.db.store.subscribers || { rows: [] }).rows.length, 0);
   s.close();
 });
+
+test("newsletter gate: NEWSLETTER_ENABLED stays a hard-coded false until the reactivation requirements are met", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "app.js"), "utf8");
+  assert.match(src, /const NEWSLETTER_ENABLED = false;/);
+  assert.doesNotMatch(src, /NEWSLETTER_ENABLED\s*=(?!\s*false;)/, "must not be derived from env, request or config");
+});

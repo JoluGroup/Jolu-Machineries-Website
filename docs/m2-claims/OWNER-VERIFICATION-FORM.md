@@ -58,7 +58,7 @@ How a decision is applied: the registry status changes from `pending` to `verifi
 | Delivery (C13) | "Reliable delivery and installation services across Kenya" | |
 | 24/7 support (C13) | "Round-the-clock customer support for all your agricultural needs" | |
 | Response time (C15) | "We'll get back to you within 24 hours." | |
-| Newsletter offers (C20) | "exclusive offers" — now hidden until a genuine offer programme exists | |
+| Newsletter offers (C20) | "exclusive offers" — newsletter sign-up is currently disabled in the footer and at the API (M2-PRIVACY-HARDEN-01); offers copy stays hidden until a genuine offer programme exists | |
 | Testimonials (C12) | News page: customer videos (Richard Nyango, Faith Cherotich) and attributed quotes (Equity Bank, Britam, key client) | Recorded consent? |
 
 ## 6. Media and historical events
