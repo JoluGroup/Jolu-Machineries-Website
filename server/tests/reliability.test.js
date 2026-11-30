@@ -238,12 +238,14 @@ test("H4: case variants alone do NOT block the (case-sensitive) unique index; a 
   assert.deepEqual(await ensureIndexes(fakeDb(), silent), { quotes: true, subscribers: true });
 });
 
-test("H4: subscribing keeps working with a legacy duplicate list (no crash, lowercase upsert)", async () => {
-  const db = fakeDb({ subscribers: legacySubscribers.map((r) => ({ ...r })) });
+test("H4: the disabled subscribe endpoint leaves a legacy duplicate list untouched (no write, no crash)", async () => {
+  const db = fakeDb({ subscribers: legacySubscribers.map((x) => ({ ...x })) });
+  const snapshot = JSON.stringify(db.store.subscribers.rows);
   const state = await ensureIndexes(db, silent);
   const s = await start({ db, skipIndexes: true, indexState: () => state });
-  assert.equal((await s.post("/api/subscribe", { email: "New@Example.test" })).status, 201);
-  assert.equal((await s.post("/api/subscribe", { email: "unique@example.test" })).status, 200);
+  assert.equal((await s.post("/api/subscribe", { email: "New@Example.test" })).status, 503);
+  assert.equal((await s.post("/api/subscribe", { email: "unique@example.test" })).status, 503);
+  assert.equal(JSON.stringify(db.store.subscribers.rows), snapshot);
   s.close();
 });
 

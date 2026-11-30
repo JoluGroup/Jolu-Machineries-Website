@@ -6,6 +6,12 @@ details, lawful bases or legal assurances have been invented. This draft describ
 performs on branch `feat/m2-privacy-consent`. That branch is based on `release/m2-rc1`, which contains backend commits
 457c24e, 241ea68 and 7ce624a.
 
+> **Newsletter status (M2-PRIVACY-HARDEN-01): collection is temporarily DISABLED** in both the frontend and the backend, because
+> findings G-2 (no consent record, unsubscribe or deletion), G-6 (subscriber enumeration) and G-9 (incomplete retention and
+> privacy procedures) are unresolved. This is an operational control, not a legal conclusion. This draft remains
+> **unapproved by the owner or legal counsel**, and nothing here is a published privacy notice. Where the sections below
+> describe sign-up wording or the unsubscribe design, they describe a **future** state, not current behaviour.
+
 ## 1. Current production vs the M2 candidate
 
 | Item | Production today (`6244d87`) | M2 candidate (this lane) | Evidence type |
@@ -36,7 +42,7 @@ What to expect:
 | Get a quote / quote drawer `POST /api/quotes` | name, email, phone, county, area, product interest (optional), message | `quotes` | `createdAt`, de-duplication fingerprint, notification status fields (`emailStatus`, `emailAcceptedAt`, provider message id, lease fields) | Yes: all fields in the email body to `EMAIL_TO` |
 | Contact section `POST /api/contact` | name, email, phone, county, area, product interest (optional), message | `contacts` | `createdAt`, notification status fields | Yes: all fields |
 | Schedule a visit `POST /api/schedule` | name, email, phone, preferred date, preferred time, product, notes (optional) | `schedules` | `createdAt`, notification status fields | Yes: all fields |
-| Footer newsletter `POST /api/subscribe` | email | `subscribers` (`{email, createdAt}`) | — | A "new subscriber" notice containing the email address (new subscribers only) |
+| Footer newsletter `POST /api/subscribe` | **DISABLED (M2-PRIVACY-HARDEN-01).** The footer form is removed and the endpoint refuses every request with HTTP 503 `newsletter_unavailable`. No new subscriber data is collected and no staff notice is sent. | `subscribers` (`{email, createdAt}`): **existing records are preserved, not deleted, not exported** | — | None while disabled. (Previously: a "new subscriber" notice containing the email address.) |
 
 Other processing:
 - **IP addresses:** the rate limiter (`express-rate-limit`, default in-memory store) keys on the client IP address for a 60-second window and keeps it in process memory only. The application writes no IP addresses to the database or to its own logs. The hosting platforms (Render for the API, Vercel for the website) very likely record client IP addresses in their own request logs; retention is set by those providers. **[OWNER]** confirm.
@@ -116,3 +122,20 @@ control appears only when analytics is enabled.
 6. Controller identity, privacy contact and address (registry items C1, C5, C7).
 7. Newsletter consent wording and the unsubscribe design (section 3).
 8. Whether the customer-testimonial videos on the News page (Google Drive) have recorded consent. Related: one entry uses the placeholder `FILE_ID_CAROLINE_VIDEO`. This belongs to the claims lane.
+
+## Newsletter reactivation requirements (future authorised work only)
+
+The disabled switch is the constant `NEWSLETTER_ENABLED` in `server/app.js`; the dormant form is
+`client/src/components/NewsletterSignup.tsx` (not imported anywhere). Do not re-enable either until **all** of the following exist
+and are approved by the owner:
+
+1. **Consent recording:** stored consent text, version, timestamp and source for every subscriber.
+2. **Unsubscribe:** a working, authenticated unsubscribe path linked from every message, with a suppression decision **[LEGAL]**.
+3. **Non-enumerating responses:** one identical response for new, existing and invalid addresses (for example a "check your inbox" confirmation flow).
+4. **Retention:** an approved retention period and the mechanism that enforces it **[OWNER][LEGAL]**.
+5. **Deletion:** a documented way to delete a subscriber on request, including backups.
+6. **Approved disclosures:** privacy notice and sign-up consent wording approved by the owner and legal counsel.
+7. **Staff procedures:** who handles subscriber requests, how identity is checked and how incidents are recorded.
+8. **Tests:** regression tests covering items 1 to 3, and removal of the disabled-state tests in `server/tests/api.test.js` and `client/tests/newsletter-disabled.test.mjs` only as part of that authorised change.
+
+Existing `subscribers` records stay in place. Any export, anonymisation or deletion of them needs a separate owner decision.
