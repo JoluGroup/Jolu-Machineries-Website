@@ -14,7 +14,7 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.4.0",
     "helmet": "^7.1.0",
-    "mongodb": "^6.21.0",
+    "mongodb": "^7.10.0",
     "resend": "^6.5.2",
     "zod": "^4.6.7"
   },
@@ -22,6 +22,6 @@
     "nodemon": "^3.1.4"
   },
   "engines": {
-    "node": "20.x"
+    "node": ">=20.19.0 <23"
   }
 }
