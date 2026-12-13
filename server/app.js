@@ -197,9 +197,15 @@ function createApp({
   simpleRoute("/api/contact", contactSchema, "contacts");
   simpleRoute("/api/schedule", scheduleSchema, "schedules");
 
-  // --- Subscribe: the subscription is the product. A staff notice is sent only for NEW subscribers and never delays the
-  // response; its failure is logged. ---
+  // --- Subscribe: DISABLED (M2-PRIVACY-HARDEN-01). Newsletter collection stays off until consent recording, unsubscribe,
+  // non-enumerating responses, retention/deletion and approved disclosures exist (docs/m2-privacy/DISCLOSURES-DRAFT.md).
+  // The switch is a source-code constant on purpose: no environment variable, header, or request field can enable it.
+  // While off the handler runs BEFORE any validation, database access or mail: every request - valid, invalid or already
+  // subscribed - gets the identical 503 body, so the response reveals nothing about stored subscribers. ---
+  const NEWSLETTER_ENABLED = false;
+  const NEWSLETTER_UNAVAILABLE = { ok: false, code: "newsletter_unavailable", message: "Newsletter sign-up is currently unavailable." };
   app.post("/api/subscribe", submitLimiter, wrap(async (req, res) => {
+    if (!NEWSLETTER_ENABLED) return res.status(503).set("Retry-After", "86400").json(NEWSLETTER_UNAVAILABLE);
     const rid = requestId();
     const parsed = subscribeSchema.safeParse(req.body);
     if (!parsed.success) return validation(res, parsed.error);

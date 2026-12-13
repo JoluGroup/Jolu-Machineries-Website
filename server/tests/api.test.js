@@ -151,19 +151,49 @@ test("abuse protection: submission endpoints are rate limited", async () => {
   assert.deepEqual(codes, [201, 201, 201, 429, 429]); s.close();
 });
 
-test("contact and schedule report email failure honestly; subscribe succeeds even if the staff notice fails", async () => {
+test("contact and schedule report email failure honestly; the disabled subscribe endpoint stays unavailable", async () => {
   const s = await start({ mailer: fakeMailer("rejected") });
   assert.equal((await s.post("/api/contact", FORM)).status, 502);
   assert.equal((await s.post("/api/schedule", { name: "Test Buyer", email: "buyer@example.test", phone: "0700000000", preferredDate: "2026-12-01", preferredTime: "10:00", product: "Tractor", notes: null })).status, 502);
-  const sub = await s.post("/api/subscribe", { email: "Reader@Example.test" }); assert.equal(sub.status, 201); assert.equal(sub.json.status, "subscribed");
+  const sub = await s.post("/api/subscribe", { email: "Reader@Example.test" }); assert.equal(sub.status, 503); assert.equal(sub.json.code, "newsletter_unavailable");
   s.close();
 });
 
-test("subscribe: staff is notified for NEW subscribers only, repeats are quiet", async () => {
+// M2-PRIVACY-HARDEN-01: newsletter collection is disabled server-side. Nothing is stored, nothing is emailed, nothing is
+// read, and every input (valid, invalid, malformed-but-JSON, already subscribed) gets the identical response.
+test("subscribe is disabled: identical 503 for valid, invalid, empty and already-subscribed emails; no reads, writes or mail", async () => {
   const s = await start();
-  assert.equal((await s.post("/api/subscribe", { email: "Reader@Example.test" })).status, 201);
-  const again = await s.post("/api/subscribe", { email: "reader@example.test" });
-  assert.equal(again.status, 200); assert.equal(again.json.status, "already_subscribed");
-  assert.equal(s.mailer.sent.length, 1); assert.equal(s.db.store.subscribers.rows.length, 1);
+  s.db.store.subscribers = { rows: [{ email: "existing@example.test", createdAt: new Date(0) }], indexes: [] };
+  const before = JSON.stringify(s.db.store);
+  const raw = async (body) => { const r = await fetch(s.base + "/api/subscribe", { method: "POST", headers: { "content-type": "application/json", origin: OK_ORIGIN }, body: JSON.stringify(body) }); return { status: r.status, body: await r.text(), retry: r.headers.get("retry-after") }; };
+  const results = [];
+  for (const body of [{ email: "new.reader@example.test" }, { email: "Existing@Example.test" }, { email: "existing@example.test" }, { email: "not-an-email" }, { email: "" }, {}, { email: "x@example.test", enabled: true, newsletter: true }]) results.push(await raw(body));
+  assert.equal(new Set(results.map((r) => r.status + "|" + r.body + "|" + r.retry)).size, 1, "byte-identical response for every input");
+  assert.equal(results[0].status, 503);
+  assert.deepEqual(JSON.parse(results[0].body), { ok: false, code: "newsletter_unavailable", message: "Newsletter sign-up is currently unavailable." });
+  assert.doesNotMatch(results[0].body, /subscribed|already|success|"ok":true/i);
+  assert.equal(JSON.stringify(s.db.store), before, "no subscriber written, existing data untouched");
+  assert.equal(s.mailer.sent.length, 0, "no notification email");
+  // Not enable-able through client-controlled input.
+  const viaHeader = await fetch(s.base + "/api/subscribe", { method: "POST", headers: { "content-type": "application/json", origin: OK_ORIGIN, "x-newsletter-enabled": "true" }, body: JSON.stringify({ email: "h@example.test" }) });
+  assert.equal(viaHeader.status, 503);
+  // Also disabled with no database configured: same body, no differential.
+  const noDb = await start({ db: null });
+  const r = await noDb.post("/api/subscribe", { email: "n@example.test" });
+  assert.equal(r.status, 503); assert.equal(r.json.code, "newsletter_unavailable");
+  noDb.close(); s.close();
+});
+
+test("quotation, contact and schedule still work while the newsletter is disabled", async () => {
+  const s = await start();
+  assert.equal((await s.post("/api/quotes", FORM)).status, 201);
+  assert.equal((await s.post("/api/contact", FORM)).status, 201);
+  assert.equal(s.mailer.sent.length, 2); assert.equal((s.db.store.subscribers || { rows: [] }).rows.length, 0);
   s.close();
+});
+
+test("newsletter gate: NEWSLETTER_ENABLED stays a hard-coded false until the reactivation requirements are met", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "app.js"), "utf8");
+  assert.match(src, /const NEWSLETTER_ENABLED = false;/);
+  assert.doesNotMatch(src, /NEWSLETTER_ENABLED\s*=(?!\s*false;)/, "must not be derived from env, request or config");
 });

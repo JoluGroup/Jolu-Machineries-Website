@@ -213,12 +213,10 @@ test("rendered error state: aria-invalid and aria-describedby point at the annou
   assert.match(schedule, /<FieldError errors=\{fieldErrors\} name="notes"/)
 })
 
-test("late results cannot close a re-opened quote drawer; subscribe uses a synchronous ref guard", () => {
+test("late results cannot close a re-opened quote drawer", () => {
   const drawer = read("src/components/QuoteDrawer.tsx")
   assert.match(drawer, /openSession\.current \+= 1/)
   assert.match(drawer, /if \(session !== openSession\.current\) return;/)
-  const footer = read("src/components/Footer.tsx")
-  assert.match(footer, /if \(subscribing\.current\) return;/)
 })
 
 test("requests are JSON POSTs to the configured origin with a timeout signal", async () => {
@@ -243,7 +241,6 @@ test("duplicate-submission protection: one request in flight per form, buttons d
     assert.match(src, /disabled=\{isSubmitting\}/, file)
     assert.doesNotMatch(src, /err\?\.message|JSON\.stringify\(|Failed to send/, `${file} no longer surfaces raw errors`)
   }
-  assert.match(read("src/components/Footer.tsx"), /api\.subscribe\(\{ email \}\)/, "subscribe uses the validated client")
   assert.doesNotMatch(read("src/components/Footer.tsx"), /import\.meta\.env\.VITE_API_BASE/)
 })
 
