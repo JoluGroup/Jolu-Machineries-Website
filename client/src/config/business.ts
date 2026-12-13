@@ -8,9 +8,8 @@
 //                 VITE_CLAIMS_STRICT=true forces the same behaviour anywhere (e.g. to preview production output).
 //   unsupported - not substantiated (or demonstrably wrong). Never rendered anywhere; components use neutral fallbacks.
 //
-// Nothing here was invented: every value is copied from the site as it stood at b4dc32d. Conflicting values are kept
-// as separate claims (e.g. emails.*) so no surface silently changes until the owner
-// chooses. Unsupported claims carry an empty value: the withheld wording is not shipped in the client bundle. `ownerItem` refers to the
+// Nothing here was invented: values are either owner-approved (source "Owner approval 2026-12-13") or copied from the site as it
+// stood at b4dc32d and left pending. Withheld alternatives (e.g. emails.gmail) stay as unsupported claims. Unsupported claims carry an empty value: the withheld wording is not shipped in the client bundle. `ownerItem` refers to the
 // consolidated owner-verification table (C1-C19).
 
 export type ClaimStatus = "verified" | "pending" | "unsupported"
@@ -71,7 +70,7 @@ export const identity = {
   legalName: claim({ id: "identity.legalName", ownerItem: "C1", status: "verified", value: "Jolu Agricultural & Construction Machineries", source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "Registered legal name, owner-approved. Public brand is displayName." }),
   // Public-facing brand directed by the owner in M2-INTEG-02 §7 ("The proposed public-facing brand is JOLU MACHINERIES").
   // Used for <title> suffix, og:site_name and Organization/WebSite JSON-LD. The legal name is owner-approved (verified).
-  displayName: claim({ id: "identity.displayName", ownerItem: "C1", status: "verified", value: "JOLU MACHINERIES", source: "Owner directive M2-INTEG-02 §7", note: "Owner to confirm this as final; legalName remains pending." }),
+  displayName: claim({ id: "identity.displayName", ownerItem: "C1", status: "verified", value: "JOLU MACHINERIES", source: "Owner directive M2-INTEG-02 §7", note: "Owner-directed public brand." }),
   groupName: claim({ id: "identity.groupName", ownerItem: "C1", status: "pending", value: "Jolu Group", source: "NakuruLaunch.tsx, Mud4Fun.tsx" }),
 } as const
 

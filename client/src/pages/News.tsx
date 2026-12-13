@@ -292,7 +292,7 @@ useEffect(() => {
 
               {/* CTAs */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 gap-3">
-                <RegistryLink href={mailHref([visible(emails.general), visible(emails.gmail)], " Inquiry - Jolu Machineries")} aria-label="Contact jolu machineries">
+                <RegistryLink href={mailHref([visible(emails.general)], " Inquiry - Jolu Machineries")} aria-label="Contact jolu machineries">
                   <Button size="sm">Email Us</Button>
                 </RegistryLink>
                 <Link to="/quote" aria-label="Request a demo or quote">
