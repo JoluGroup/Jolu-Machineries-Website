@@ -3,24 +3,16 @@ import ResponsiveImage from "@/components/ResponsiveImage";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Cog, Gauge, Weight, Tractor } from "lucide-react";
 import React, { useState, useEffect} from "react";
 import { phones, visible, waHref } from "@/config/business";
 import RegistryLink from "@/components/RegistryLink";
+import { shownSpecs } from "@/data/spec-verification";
+import { USED_TRACTOR_ALT, USED_TRACTOR_HEADING, USED_TRACTOR_PHOTOS, usedTractor } from "@/data/used-tractor";
 
 const UsedTractors = () => {
-  // Images for RX754A
-  const images = [
-    "/lovable-uploads/used/rx754a-1.jpeg",
-    "/lovable-uploads/used/rx754a-2.jpeg",
-    "/lovable-uploads/used/rx754a-3.jpeg",
-    "/lovable-uploads/used/rx754a-4.jpeg",
-    "/lovable-uploads/used/rx754a-5.jpeg",
-    "/lovable-uploads/used/rx754a-6.jpeg",
-    "/lovable-uploads/used/rx754a-7.jpeg",
-    "/lovable-uploads/used/rx754a-8.jpeg",
-    "/lovable-uploads/used/rx754a-9.jpeg",
-  ];
+  const images = USED_TRACTOR_PHOTOS;
+  // Specifications pass through the same verification gate as the catalogue; none are verified for this machine.
+  const specs = shownSpecs(usedTractor);
 
   const [modalImg, setModalImg] = useState<string | null>(null);
 
@@ -45,16 +37,16 @@ const UsedTractors = () => {
       <section className="relative hero-gradient">
         <ResponsiveImage sizes="100vw" priority
           src={images[0]}
-          alt="RX754-A Tractor"
+          alt={USED_TRACTOR_ALT}
           className="w-full h-[400px] md:h-[600px] lg:h-[700px] object-cover rounded-b-2xl"
         />
         <div className="absolute inset-0 bg-black/40 flex flex-col justify-center items-center text-center text-white px-4">
           <h1 className="text-3xl md:text-5xl font-bold">
-            RK754-A Slightly Used Tractor with Plough for Sale
+            {USED_TRACTOR_HEADING}
           </h1>
           <p className="mt-4 max-w-2xl">
-            A powerful, reliable, and cost-friendly tractor ideal for farmers
-            looking for performance and durability at a reduced price.
+            A slightly used Zoomlion tractor, supplied with a plough. Request a quote
+            or chat with us on WhatsApp for details.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             <Button
@@ -93,7 +85,7 @@ const UsedTractors = () => {
             >
               <ResponsiveImage sizes="(min-width: 768px) 25vw, 50vw"
                 src={img}
-                alt={`RX754-A ${index + 1}`}
+                alt={`${USED_TRACTOR_ALT}, photo ${index + 1} of ${images.length}`}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -113,7 +105,7 @@ const UsedTractors = () => {
             </button>
             <ResponsiveImage sizes="100vw"
               src={modalImg}
-              alt="Tractor Large"
+              alt={`${USED_TRACTOR_ALT}, enlarged photo`}
               className="w-full h-full object-contain"
             />
           </div>
@@ -122,102 +114,47 @@ const UsedTractors = () => {
 
       </section>
 
-      {/* Key Highlights */}
+      {/* Details: nothing about this machine's model or specification is published until it is verified (RB-11). */}
       <section className="bg-muted dark:bg-muted-foreground py-12 px-4">
-        <h2 className="text-2xl font-bold mb-6 text-center">Key Highlights</h2>
-        <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-          <div className="flex items-center space-x-3">
-            <Gauge className="text-primary" />
-            <span>Horse Power: 75 hp</span>
-          </div>
-          <div className="flex items-center space-x-3">
-            <Cog className="text-primary" />
-            <span>Number of Gears: 12F+12R</span>
-          </div>
-          <div className="flex items-center space-x-3">
-            <Weight className="text-primary" />
-            <span>Weight: 3,200 kg</span>
-          </div>
-          <div className="flex items-center space-x-3">
-            <CheckCircle className="text-primary" />
-            <span>Fuel-efficient engine</span>
-          </div>
-          <div className="flex items-center space-x-3">
-            <Tractor className="text-primary" />
-            <span>Easy handling with hydraulic steering</span>
-          </div>
-          <div className="flex items-center space-x-3">
-            <CheckCircle className="text-primary" />
-            <span>Great ground clearance</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Advantages */}
-      <section className="container mx-auto py-12 px-4">
-        <h2 className="text-2xl font-bold mb-6 text-center">Advantages</h2>
-        <ul className="space-y-3 max-w-2xl mx-auto list-disc list-inside">
-          <li>Four-cylinder diesel engine with high torque.</li>
-          <li>Reliable gearbox for multiple field operations.</li>
-          <li>Hydraulic lifting system for heavy implements.</li>
-          <li>Fuel economy suited for small & medium farms.</li>
-          <li>Comfortable operator space with optional canopy.</li>
-        </ul>
-      </section>
-
-      {/* Specifications Table */}
-      <section className="bg-muted dark:bg-muted-foreground py-12 px-4">
-        <h2 className="text-2xl font-bold mb-6 text-center">Specifications</h2>
-        <div className="overflow-x-auto">
-          <table className="table-auto mx-auto border-collapse border border-border">
-            <thead>
-              <tr className="bg-primary text-primary-foreground">
-                <th className="px-4 py-2">Specification</th>
-                <th className="px-4 py-2">RK754-A</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="border px-4 py-2">Overall Dimension (L×W×H)</td>
-                <td className="border px-4 py-2">4000 × 1800 × 2450 mm</td>
-              </tr>
-              <tr>
-                <td className="border px-4 py-2">Wheelbase</td>
-                <td className="border px-4 py-2">2200 mm</td>
-              </tr>
-              <tr>
-                <td className="border px-4 py-2">Weight</td>
-                <td className="border px-4 py-2">3200 kg</td>
-              </tr>
-              <tr>
-                <td className="border px-4 py-2">Engine Power</td>
-                <td className="border px-4 py-2">75 hp</td>
-              </tr>
-              <tr>
-                <td className="border px-4 py-2">Gearbox</td>
-                <td className="border px-4 py-2">12F+12R</td>
-              </tr>
-              <tr>
-                <td className="border px-4 py-2">PTO Speed</td>
-                <td className="border px-4 py-2">540/1000 rpm</td>
-              </tr>
-              <tr>
-                <td className="border px-4 py-2">Ground Clearance</td>
-                <td className="border px-4 py-2">400 mm</td>
-              </tr>
-              <tr>
-                <td className="border px-4 py-2">Suspension</td>
-                <td className="border px-4 py-2">Class II, three-point</td>
-              </tr>
-            </tbody>
-          </table>
+        <h2 className="text-2xl font-bold mb-6 text-center">About this tractor</h2>
+        <div className="max-w-2xl mx-auto space-y-4 text-center">
+          <p>A slightly used Zoomlion tractor supplied with a plough, as shown in the photographs above.</p>
+          {specs.keySpecs.length > 0 && (
+            <ul className="space-y-1">
+              {specs.keySpecs.map((k) => (
+                <li key={k.label}><strong>{k.label}</strong>: {k.value}</li>
+              ))}
+            </ul>
+          )}
+          {specs.specTable && (
+            <div className="overflow-x-auto">
+              <table className="table-auto mx-auto border-collapse border border-border">
+                <thead>
+                  <tr className="bg-primary text-primary-foreground">
+                    {specs.specTable.headers.map((h) => (<th key={h} className="px-4 py-2">{h}</th>))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {specs.specTable.rows.map((row) => (
+                    <tr key={row[0]}>{row.map((cell, j) => (<td key={j} className="border px-4 py-2">{cell}</td>))}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!specs.specTable && specs.keySpecs.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              The model and technical specifications of this machine are being confirmed from supplier documentation. Ask
+              us for the details, or request a quote and we will come back to you with confirmed information.
+            </p>
+          )}
         </div>
       </section>
 
       {/* Call-to-Action */}
       <section className="text-center py-12 px-4">
         <h2 className="text-2xl font-bold mb-4">
-          Looking for a tractor that combines power and affordability?
+          Interested in this tractor?
         </h2>
         <div className="flex flex-wrap justify-center gap-4">
           <Button

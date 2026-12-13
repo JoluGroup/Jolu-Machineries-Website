@@ -71,8 +71,8 @@ export const STATIC_ROUTES: readonly RouteMeta[] = [
   },
   {
     path: "/used-tractors", kind: "page",
-    title: "RK754-A Slightly Used Tractor with Plough for Sale",
-    description: "A slightly used RK754-A tractor with plough for sale: photos, details and how to request a quote.",
+    title: "Slightly Used Zoomlion Tractor with Plough for Sale",
+    description: "A slightly used Zoomlion tractor with plough for sale: photos and how to request a quote or ask for details.",
     indexable: true, breadcrumbs: [HOME, { name: "Used Tractors", path: "/used-tractors" }],
   },
   {
