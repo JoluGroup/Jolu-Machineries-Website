@@ -14,7 +14,7 @@ services:
     autoDeploy: false                   # deploy only when the owner chooses; pushes do not deploy automatically
     envVars:
       - key: NODE_VERSION
-        value: 20.14.0
+        value: 20.19.0
       - key: NODE_ENV
         value: production
       - key: ALLOWED_ORIGINS            # comma-separated exact origins; add the Vercel preview origin or a wildcard pattern here when needed
