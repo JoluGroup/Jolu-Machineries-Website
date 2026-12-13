@@ -58,6 +58,7 @@ else {
 // are intentionally NOT listed: they must appear in production (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01). C16 product specifications and the C1 group
 // name in event text are owner decisions recorded in the M2-INTEG-02 report and are deliberately not listed here.
 const PENDING_IN_PRODUCTION = ["Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "Tractors Sold", "Happy Customers", "within 24 hours", "feature on KTN", "KTN feature", "Richard Nyango", "Faith Cherotich", "Key Client Testimonial", "jolumachineries@gmail.com", "info@jolugroup.com", "Years Experience", "Equity Bank Representative", "Britam Insurance Representative", "24/7 Support"]
+const REQUIRED_ON_HOME = ["\"telephone\":\"+254705038679\"", "\"email\":\"info@jolumachineries.com\"", "Jolu Agricultural \u0026 Construction Machineries", "instagram.com/jolu_machineries", "tiktok.com/@jolumachineries", "facebook.com/jolumachineries", "West Road", "Near KENGAS"]
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "seo-prod-"))
 const { routes } = await prerender({ outDir: out, envOverride: "production" })
 const pages = htmlFiles(out).filter((f) => !f.endsWith("404.html"))
@@ -83,6 +84,8 @@ for (const f of pages) {
   if (/content="[^"]*@\/assets/.test(head)) fail(`${route}: build-time image key leaked into metadata`)
   // M2-INTEG-02: pending contact, location, statistic, testimonial and KTN claims must not reach production HTML.
   for (const s of PENDING_IN_PRODUCTION) if (html.includes(s)) fail(`${route}: pending claim text "${s}" in production HTML`)
+  // RB-04: the approved business facts must be present, from the registry, in the production home page structured data.
+  if (route === "/") for (const s of REQUIRED_ON_HOME) if (!html.includes(s)) fail(`/: approved business fact missing from production HTML: ${s}`)
   const noindexExpected = route === "/quote" || route === "/schedule"
   if (noindexExpected && robots !== "noindex, follow") fail(`${route}: expected noindex, follow (got ${robots})`)
   if (!noindexExpected && robots) fail(`${route}: production page must be indexable (robots=${robots})`)
