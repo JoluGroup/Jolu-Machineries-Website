@@ -96,10 +96,10 @@ test("structured data: Product carries only name/description/image/url (no offer
   }
 })
 
-test("structured data gates: Organization/WebSite only from the verified display name, never the pending legal name; FAQPage only from visible questions", () => {
-  // M2-INTEG-02: the owner directed the public-facing brand JOLU MACHINERIES (C1 displayName verified); legalName pending.
+test("structured data gates: Organization/WebSite only from verified claims (display and owner-approved legal name); FAQPage only from visible questions", () => {
+  // RB-04: the owner approved the legal name on 2026-12-13, so the Organization carries it from the verified claim.
   const [org, site] = sd.siteEntities()
-  assert.deepEqual([org["@type"], org.name, org.url, org.legalName], ["Organization", "JOLU MACHINERIES", `${ORIGIN}/`, undefined])
+  assert.deepEqual([org["@type"], org.name, org.url, org.legalName], ["Organization", "JOLU MACHINERIES", `${ORIGIN}/`, "Jolu Agricultural & Construction Machineries"])
   assert.deepEqual([site["@type"], site.name], ["WebSite", "JOLU MACHINERIES"])
   const types = (p) => sd.structuredDataFor(routes.routeForPath(p), routes.allRoutes().filter((r) => r.kind === "product")).map((j) => j["@type"])
   assert.deepEqual(types("/"), ["Organization", "WebSite"])

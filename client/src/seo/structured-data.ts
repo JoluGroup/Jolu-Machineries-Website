@@ -3,15 +3,19 @@
 //  - Product: name, description, image, url ONLY. Never brand, offers, price, availability, rating, review or specs
 //    (prices are unpublished, stock is unverified and specifications await manufacturer confirmation - C16-C18).
 //  - Organization / WebSite are emitted only while the display name (C1) is verified; legalName only once it is verified too.
+//  - Organization contact data (telephone, email, sameAs, office Places with opening hours) comes ONLY from verified registry
+//    claims through forStructuredData(). Address parts are exactly the owner-approved text: no postal codes, street numbers or
+//    coordinates are ever invented. Office opening hours are not customer-support availability: the 24/7 support claim is never
+//    emitted as opening hours.
 //  - FAQPage only from questions that are visibly rendered on the page (none today).
 //  - Valid schema.org markup does not guarantee any rich result.
 import manifest from "@/generated/image-manifest.json"
-import { forStructuredData, identity } from "@/config/business"
+import { emails, forStructuredData, identity, locations, officeLocations, officeTitle, phones, social } from "@/config/business"
 import { resolveImage, type ImageManifest } from "@/lib/image-utils"
 import { absoluteUrl, canonicalUrl, DEFAULT_OG_IMAGE, SITE_ORIGIN } from "./site"
 import type { RouteMeta } from "./routes"
 
-export const ALLOWED_TYPES = ["Organization", "WebSite", "BreadcrumbList", "ListItem", "Product", "ItemList", "Article", "FAQPage", "Question", "Answer", "ImageObject"] as const
+export const ALLOWED_TYPES = ["Organization", "WebSite", "BreadcrumbList", "ListItem", "Product", "ItemList", "Article", "FAQPage", "Question", "Answer", "ImageObject", "Place", "PostalAddress", "OpeningHoursSpecification"] as const
 
 type Json = Record<string, unknown>
 
@@ -76,6 +80,23 @@ export function siteEntities(): Json[] {
   const legalName = forStructuredData(identity.legalName)
   const org: Json = { "@context": "https://schema.org", "@type": "Organization", name, url: `${SITE_ORIGIN}/`, logo: absoluteUrl("/lovable-uploads/jolu-machinery-logo.jpg") }
   if (legalName) org.legalName = legalName
+  const telephone = forStructuredData(phones.primary)?.e164
+  if (telephone) org.telephone = telephone
+  const email = forStructuredData(emails.general)
+  if (email) org.email = email
+  const sameAs = [social.facebook, social.instagram, social.tiktok].map((c) => forStructuredData(c)).filter((u): u is string => Boolean(u))
+  if (sameAs.length) org.sameAs = sameAs
+  const hours = (forStructuredData(locations.hours) ?? []).filter((r) => r.opens && r.closes)
+  const places = officeLocations.flatMap((c) => {
+    const l = forStructuredData(c)
+    if (!l) return []
+    const address: Json = { "@type": "PostalAddress", streetAddress: l.address, addressLocality: l.locality, addressCountry: "KE" }
+    if (l.region) address.addressRegion = l.region
+    const place: Json = { "@type": "Place", name: officeTitle(l), address }
+    if (hours.length) place.openingHoursSpecification = hours.map((r) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: [...r.days], opens: r.opens, closes: r.closes }))
+    return [place]
+  })
+  if (places.length) org.location = places
   return [org, { "@context": "https://schema.org", "@type": "WebSite", name, url: `${SITE_ORIGIN}/` }]
 }
 

@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import QuoteDrawer from "@/components/QuoteDrawer";
 import { cn } from "@/lib/utils";
 
-const headerPhones = [visible(phones.primary)?.display, visible(phones.secondaryLocalDisplay)].filter(Boolean).join(" | ");
+const headerPhones = [visible(phones.primary)?.display, visible(phones.secondary)?.display].filter(Boolean).join(" | ");
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

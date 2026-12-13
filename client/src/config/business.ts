@@ -9,7 +9,7 @@
 //   unsupported - not substantiated (or demonstrably wrong). Never rendered anywhere; components use neutral fallbacks.
 //
 // Nothing here was invented: every value is copied from the site as it stood at b4dc32d. Conflicting values are kept
-// as separate claims (e.g. migoriFooter / migoriFloating, emails.*) so no surface silently changes until the owner
+// as separate claims (e.g. emails.*) so no surface silently changes until the owner
 // chooses. Unsupported claims carry an empty value: the withheld wording is not shipped in the client bundle. `ownerItem` refers to the
 // consolidated owner-verification table (C1-C19).
 
@@ -26,7 +26,17 @@ export interface Claim<T> {
 }
 
 export interface Phone { readonly e164: string; readonly display: string; readonly whatsapp?: string }
-export interface Location { readonly name: string; readonly label: string; readonly address: string }
+export interface Location {
+  readonly name: string
+  readonly label: string
+  readonly address: string
+  /** City or town for structured data (PostalAddress.addressLocality). */
+  readonly locality: string
+  /** County, only where the owner named it (PostalAddress.addressRegion). */
+  readonly region?: string
+}
+/** One run of consecutive days with the same office hours. `opens`/`closes` are 24-hour "HH:MM"; absent means closed. */
+export interface OpeningRule { readonly label: string; readonly days: readonly string[]; readonly opens?: string; readonly closes?: string; readonly display: string }
 export interface Testimonial { readonly name: string; readonly role: string; readonly location: string; readonly comment: string; readonly rating: number }
 export interface Stat { readonly target: number; readonly label: string; readonly suffix?: string }
 
@@ -58,44 +68,44 @@ export function forStructuredData<T>(c: Claim<T>): T | undefined {
 
 // ---------------------------------------------------------------- identity (C1)
 export const identity = {
-  legalName: claim({ id: "identity.legalName", ownerItem: "C1", status: "pending", value: "Jolu Agricultural & Construction Machineries", source: "client/index.html meta author", note: "Four name variants in use; owner to confirm legal and display names." }),
+  legalName: claim({ id: "identity.legalName", ownerItem: "C1", status: "verified", value: "Jolu Agricultural & Construction Machineries", source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "Registered legal name, owner-approved. Public brand is displayName." }),
   // Public-facing brand directed by the owner in M2-INTEG-02 §7 ("The proposed public-facing brand is JOLU MACHINERIES").
-  // Used for <title> suffix, og:site_name and Organization/WebSite JSON-LD. The registered legal name stays pending.
+  // Used for <title> suffix, og:site_name and Organization/WebSite JSON-LD. The legal name is owner-approved (verified).
   displayName: claim({ id: "identity.displayName", ownerItem: "C1", status: "verified", value: "JOLU MACHINERIES", source: "Owner directive M2-INTEG-02 §7", note: "Owner to confirm this as final; legalName remains pending." }),
   groupName: claim({ id: "identity.groupName", ownerItem: "C1", status: "pending", value: "Jolu Group", source: "NakuruLaunch.tsx, Mud4Fun.tsx" }),
 } as const
 
 // ---------------------------------------------------------------- contact (C2-C6)
 export const phones = {
-  primary: claim<Phone>({ id: "phone.primary", ownerItem: "C2", status: "pending", value: { e164: "+254705038679", display: "+254 705 038 679", whatsapp: "254705038679" }, source: "Header:69, ContactSection:65/104, FloatingContact:5-6, Footer:118/292, Hero:270, ProductDetail:102, UsedTractors:65/228", note: "Footer shows the local format 0705 038 679." }),
-  primaryLocalDisplay: claim<string>({ id: "phone.primary.localDisplay", ownerItem: "C2", status: "pending", value: "0705 038 679", source: "Footer:118" }),
-  secondary: claim<Phone>({ id: "phone.secondary", ownerItem: "C3", status: "pending", value: { e164: "+254743682700", display: "+254 743 682 700", whatsapp: "254743682700" }, source: "Header:69 (0743 682 700), ContactSection:65/123, Footer:143 (labelled Nakuru)", note: "Role differs by page: general line in Header/Contact, Nakuru office in Footer. ContactSection WhatsApp uses this number; every other WhatsApp link uses the primary number." }),
-  secondaryLocalDisplay: claim<string>({ id: "phone.secondary.localDisplay", ownerItem: "C3", status: "pending", value: "0743 682 700", source: "Header:69, Footer:143" }),
-  afterSales: claim<string>({ id: "phone.afterSales", ownerItem: "C4", status: "pending", value: "0721 700 393", source: "Footer:126 only" }),
+  primary: claim<Phone>({ id: "phone.primary", ownerItem: "C2", status: "verified", value: { e164: "+254705038679", display: "+254 705 038 679", whatsapp: "254705038679" }, source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "Primary telephone and the WhatsApp number." }),
+  secondary: claim<Phone>({ id: "phone.secondary", ownerItem: "C3", status: "verified", value: { e164: "+254743682700", display: "+254 743 682 700" }, source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "General secondary contact. Not a WhatsApp number: the owner approved WhatsApp for the primary number only." }),
+  afterSales: claim<Phone>({ id: "phone.afterSales", ownerItem: "C4", status: "verified", value: { e164: "+254721700393", display: "+254 721 700 393" }, source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "After-sales telephone." }),
 } as const
 
 export const emails = {
-  general: claim({ id: "email.general", ownerItem: "C5", status: "pending", value: "info@jolumachineries.com", source: "Header, Footer, ContactSection, Careers, NakuruLaunch, News (10 places)", note: "Confirm the mailbox is monitored." }),
-  gmail: claim({ id: "email.gmail", ownerItem: "C6", status: "pending", value: "jolumachineries@gmail.com", source: "News.tsx:320 (mailto together with the general address)" }),
-  group: claim({ id: "email.group", ownerItem: "C6", status: "pending", value: "info@jolugroup.com", source: "Mud4Fun.tsx:188" }),
+  general: claim({ id: "email.general", ownerItem: "C5", status: "verified", value: "info@jolumachineries.com", source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "The public enquiry email. The only public email address." }),
+  gmail: claim({ id: "email.gmail", ownerItem: "C6", status: "unsupported", value: "", source: "News.tsx (mailto together with the general address)", note: "Not approved by the owner; withheld. Pages use the enquiry email instead." }),
+  group: claim({ id: "email.group", ownerItem: "C6", status: "unsupported", value: "", source: "Mud4Fun.tsx", note: "Not approved by the owner; withheld. Pages use the enquiry email instead." }),
 } as const
 
 // ---------------------------------------------------------------- locations and hours (C7)
 export const locations = {
-  nairobi: claim<Location>({ id: "location.nairobi", ownerItem: "C7", status: "pending", value: { name: "Nairobi", label: "Head Office", address: "Thome, Nairobi, Kenya" }, source: "Footer:131-134; FloatingContact labels it 'Main Office'" }),
-  nakuru: claim<Location>({ id: "location.nakuru", ownerItem: "C7", status: "pending", value: { name: "Nakuru", label: "Regional Office & Showroom", address: "Along West Road, Opposite Nakuru Athletics, Next to Evans Hospital, Nakuru, Kenya" }, source: "Footer:138-144, FloatingContact, NakuruLaunch" }),
-  migoriFooter: claim<Location>({ id: "location.migori.footer", ownerItem: "C7", status: "pending", value: { name: "Migori", label: "Branch Office", address: "Near KENGAS Rongo, Migori, Kenya" }, source: "Footer:148-151", note: "CONFLICT with FloatingContact: 'Quickfill Rongo Station, Migori, Kenya'." }),
-  migoriFloating: claim<Location>({ id: "location.migori.floating", ownerItem: "C7", status: "pending", value: { name: "Rongo", label: "Branch Office", address: "Quickfill Rongo Station, Migori, Kenya" }, source: "FloatingContact.tsx branches[2]", note: "CONFLICT with Footer address." }),
-  nakuruKfa: claim<Location>({ id: "location.nakuru.kfa", ownerItem: "C7", status: "pending", value: { name: "Nakuru", label: "Jolu Office (Machineries & Security)", address: "KFA Building, Nakuru" }, source: "ContactSection map 3 heading", note: "A second Nakuru location shared with Jolu Security; not listed in the footer or floating contact. Gates the ContactSection map card (M2-INTEG-02)." }),
-  contactSummary: claim<readonly string[]>({ id: "location.contactSummary", ownerItem: "C7", status: "pending", value: ["Nairobi, Kenya", "Nakuru, Kenya", "Rongo, Migori"], source: "ContactSection:66" }),
-  hours: claim<readonly string[]>({ id: "location.hours", ownerItem: "C7", status: "pending", value: ["Mon–Fri: 9:00–18:00", "Sat: 9:00-13:00", "Sun: Closed"], source: "ContactSection:67", note: "Conflicts with the '24/7 Support' service claim." }),
+  nairobi: claim<Location>({ id: "location.nairobi", ownerItem: "C7", status: "verified", value: { name: "Nairobi", label: "Head Office", address: "Thome, Nairobi", locality: "Nairobi" }, source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)" }),
+  nakuru: claim<Location>({ id: "location.nakuru", ownerItem: "C7", status: "verified", value: { name: "Nakuru", label: "Showroom", address: "West Road, opposite Nakuru Athletics Club, next to Evans Hospital", locality: "Nakuru" }, source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)" }),
+  migori: claim<Location>({ id: "location.migori", ownerItem: "C7", status: "verified", value: { name: "Rongo/Migori", label: "Office", address: "Near KENGAS", locality: "Rongo", region: "Migori" }, source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "Replaces the two conflicting earlier addresses (footer and floating control)." }),
+  /** Office hours (physical offices and showrooms). 24/7 customer support is a separate claim (service.support247) and is never office hours. */
+  hours: claim<readonly OpeningRule[]>({ id: "location.hours", ownerItem: "C7", status: "verified", value: [
+    { label: "Mon–Fri", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "18:00", display: "Mon–Fri: 9:00 AM – 6:00 PM" },
+    { label: "Sat", days: ["Saturday"], opens: "09:00", closes: "13:00", display: "Sat: 9:00 AM – 1:00 PM" },
+    { label: "Sun", days: ["Sunday"], display: "Sun: Closed" },
+  ], source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "Office opening hours only." }),
 } as const
 
 // ---------------------------------------------------------------- social profiles (C8)
 export const social = {
-  instagram: claim({ id: "social.instagram", ownerItem: "C8", status: "pending", value: "https://www.instagram.com/jolu_machineries/", source: "Footer" }),
-  tiktok: claim({ id: "social.tiktok", ownerItem: "C8", status: "pending", value: "https://www.tiktok.com/@jolumachineries", source: "Footer" }),
-  facebook: claim({ id: "social.facebook", ownerItem: "C8", status: "unsupported", value: "", source: "Footer:265 (search-results URL, not a profile)", note: "Withheld until the official page URL is supplied." }),
+  instagram: claim({ id: "social.instagram", ownerItem: "C8", status: "verified", value: "https://www.instagram.com/jolu_machineries/", source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)" }),
+  tiktok: claim({ id: "social.tiktok", ownerItem: "C8", status: "verified", value: "https://www.tiktok.com/@jolumachineries", source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)" }),
+  facebook: claim({ id: "social.facebook", ownerItem: "C8", status: "verified", value: "https://www.facebook.com/jolumachineries/", source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)" }),
 } as const
 
 // ---------------------------------------------------------------- commercial claims (C9-C19)
@@ -129,7 +139,7 @@ export const service = {
   certifiedTechnicians: claim({ id: "service.certified", ownerItem: "C13", status: "pending", value: "Certified technicians and agricultural specialists at your service", source: "AboutSection:28" }),
   afterSales: claim({ id: "service.afterSales", ownerItem: "C13", status: "pending", value: "Complete after-sales support including maintenance and repairs", source: "AboutSection:34" }),
   nationwideDelivery: claim({ id: "service.delivery", ownerItem: "C13", status: "pending", value: "Reliable delivery and installation services across Kenya", source: "AboutSection:44" }),
-  support247: claim({ id: "service.247", ownerItem: "C13", status: "pending", value: "Round-the-clock customer support for all your agricultural needs", source: "AboutSection:50", note: "Conflicts with published business hours (Sun: Closed)." }),
+  support247: claim({ id: "service.247", ownerItem: "C13", status: "verified", value: "Round-the-clock customer support for all your agricultural needs", source: "Owner approval 2026-12-13 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01)", note: "Customer support availability only. Never office or showroom opening hours (see location.hours)." }),
   genuineParts: claim({ id: "service.genuineParts", ownerItem: "C13/C14", status: "unsupported", value: "", source: "AboutSection:38-40, SparePartsSection:224-230, Hero slide 2 description", note: "Genuine/OEM/authentic-parts wording withheld; neutral wording until confirmed." }),
 } as const
 
@@ -158,6 +168,13 @@ export const media = {
 export const marketing = {
   newsletterOffers: claim({ id: "marketing.newsletterOffers", ownerItem: "C20", status: "unsupported", value: "", source: "Footer newsletter copy (previously promised exclusive offers)", note: "Withheld until a genuine subscriber offer programme exists; then re-add the wording with status verified." }),
 } as const
+
+/** Ordered office list: the single place that decides which offices exist and in which order they are shown. */
+export const officeLocations: readonly Claim<Location>[] = [locations.nairobi, locations.nakuru, locations.migori]
+/** "Nairobi — Head Office" style title for an office. */
+export const officeTitle = (l: Location) => `${l.name} — ${l.label}`
+/** Visible offices (verified always; pending only outside strict mode). */
+export const visibleOffices = (): Location[] => officeLocations.map((c) => visible(c)).filter((l): l is Location => Boolean(l))
 
 /** Every claim, for tests and the owner-verification report. */
 export const ALL_CLAIMS: readonly Claim<unknown>[] = [

@@ -30,7 +30,7 @@ const FORBIDDEN = ["facebook.com/search", "leading distributors", "premier deale
 // Unverified specifications/superlatives (registry C16) must not appear in <title>, meta tags or JSON-LD.
 const META_FORBIDDEN = [/\b\d+\s?hp\b/i, /World's top/i, /\bsuperior\b/i, /European standards/i, /\boutstanding\b/i, /\d+\s?(kg\/s|L)\b/, /Jolu Group/]
 const FORBIDDEN_LD_KEYS = ["offers", "price", "priceCurrency", "availability", "aggregateRating", "review", "brand"]
-const ALLOWED_TYPES = new Set(["Organization", "WebSite", "BreadcrumbList", "ListItem", "Product", "ItemList", "Article", "FAQPage", "Question", "Answer", "ImageObject"])
+const ALLOWED_TYPES = new Set(["Organization", "WebSite", "BreadcrumbList", "ListItem", "Product", "ItemList", "Article", "FAQPage", "Question", "Answer", "ImageObject", "Place", "PostalAddress", "OpeningHoursSpecification"])
 // Routes owned by another lane that do not yet render an <h1> (reported, not failed).
 const H1_EXCEPTIONS = new Set()
 
@@ -54,9 +54,10 @@ else {
 }
 
 // ---------------------------------------------------------------- 2. production variant
-// Distinctive strings of pending registry claims (C2-C7, C9-C12, C19). C16 product specifications and the C1 group
+// Distinctive strings of pending/withheld registry claims (C6, C9-C12, C13, C19). Owner-verified contact details (C1-C5, C7, C8)
+// are intentionally NOT listed: they must appear in production (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01). C16 product specifications and the C1 group
 // name in event text are owner decisions recorded in the M2-INTEG-02 report and are deliberately not listed here.
-const PENDING_IN_PRODUCTION = ["0705 038 679", "705 038 679", "0743 682 700", "743 682 700", "0721 700 393", "info@jolumachineries.com", "wa.me/254", "Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "KENGAS", "Evans Hospital", "Mon–Fri", "Tractors Sold", "Happy Customers", "24/7 Support", "within 24 hours", "feature on KTN", "KTN feature", "Richard Nyango", "Faith Cherotich", "Key Client Testimonial", "tel:+254705038679", "tel:+254743682700", "jolumachineries@gmail.com", "info@jolugroup.com", "Years Experience", "Sun: Closed", "Equity Bank Representative", "Britam Insurance Representative", "Showroom — opposite"]
+const PENDING_IN_PRODUCTION = ["Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "Tractors Sold", "Happy Customers", "within 24 hours", "feature on KTN", "KTN feature", "Richard Nyango", "Faith Cherotich", "Key Client Testimonial", "jolumachineries@gmail.com", "info@jolugroup.com", "Years Experience", "Equity Bank Representative", "Britam Insurance Representative", "24/7 Support"]
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "seo-prod-"))
 const { routes } = await prerender({ outDir: out, envOverride: "production" })
 const pages = htmlFiles(out).filter((f) => !f.endsWith("404.html"))
@@ -112,6 +113,11 @@ for (const f of pages) {
       else if (j.name !== displayNameClaim.value) fail(`${route}: ${j["@type"]} name ${JSON.stringify(j.name)} is not the verified display name`)
       if ("legalName" in j && legalNameClaim?.status !== "verified") fail(`${route}: ${j["@type"]} carries legalName while it is unverified (C1)`)
       if (route !== "/") fail(`${route}: ${j["@type"]} belongs on the home page only`)
+      if (j["@type"] === "Organization") {
+        const ld = JSON.stringify(j)
+        if (/24\/7|24 hours|00:00/.test(ld)) fail(`${route}: Organization JSON-LD must not carry 24/7 or 24-hour wording (support is not office hours)`)
+        if (/postalCode|"geo"|latitude|longitude/.test(ld)) fail(`${route}: Organization JSON-LD carries postal code or coordinates that the owner did not approve`)
+      }
     }
   }
   if (route.startsWith("/products/") && !/"@type":"Product"/.test(head)) fail(`${route}: Product JSON-LD missing`)

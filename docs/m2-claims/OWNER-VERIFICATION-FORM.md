@@ -9,6 +9,46 @@ phone, one verified monitored email and one verified location, so customers can 
 How a decision is applied: the registry status changes from `pending` to `verified` (shown in production) or to
 `unsupported` (never shown). Production builds hide every `pending` value automatically.
 
+## Decision record — 13 December 2026 (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01, RB-04)
+
+The owner approved the business information below as final. It is implemented in the claims registry
+(`client/src/config/business.ts`, status `verified`) and everything on the site and in structured data reads it from there.
+**RB-04 status: owner-approved, implementation pending verification of the exact integrated candidate.**
+
+| Item | Approved value |
+|---|---|
+| Public name / legal name | JOLU MACHINERIES / Jolu Agricultural & Construction Machineries |
+| Primary telephone and WhatsApp | +254 705 038 679 |
+| Secondary telephone (general secondary contact, not WhatsApp) | +254 743 682 700 |
+| After-sales telephone | +254 721 700 393 |
+| Public enquiry email | info@jolumachineries.com |
+| Offices | Nairobi — Head Office (Thome, Nairobi); Nakuru — Showroom (West Road, opposite Nakuru Athletics Club, next to Evans Hospital); Rongo/Migori — Office (Near KENGAS) |
+| Office hours | Mon–Fri 9:00 AM – 6:00 PM; Sat 9:00 AM – 1:00 PM; Sun closed |
+| Customer support | 24/7 (customer support only; never shown as office or showroom hours) |
+| Social profiles | Instagram, TikTok and Facebook (jolumachineries) |
+
+Applied decisions: telephone numbers are shown in international +254 format; WhatsApp uses the primary number only; the
+unapproved addresses jolumachineries@gmail.com and info@jolugroup.com are withheld (pages use the enquiry email); the
+"KFA Building" location is removed from Machineries; the two earlier Rongo/Migori addresses are replaced by the approved one.
+
+Maps: the Nairobi card never had a map. The Nakuru map embed points at a plus code (P357+5JP) roughly 110 m from Evans Sunrise
+Medical Centre and 200 m from Nakuru Athletics Club, which is close to but not conclusively the approved location, so it is
+hidden and the text address is shown. The Rongo map (Quickfill station) conflicts with the approved wording and is hidden. No
+coordinates were created. To restore a map, supply the Google Maps link of the business listing.
+
+Structured data: the home page Organization entity now carries the legal name, primary telephone, enquiry email, `sameAs`
+(the three social profiles) and the three offices (text address parts only; no postal codes, street numbers or coordinates) with
+the office hours. The same office hours are attached to every office because one set was approved; correct this if any office
+differs. The 24/7 support claim is never emitted as opening hours.
+
+The internal quotation test recipient is intentionally not recorded here or anywhere in the repository.
+
+Still pending or withheld (unchanged): group name, statistics, experience, certified technicians, after-sales and delivery
+service wording, response-time promise, KTN feature, news testimonials. Unsupported (unchanged): manufacturer relationship,
+testimonials, genuine-parts wording, stock, warranty, prices, newsletter offers.
+
+---
+
 ## 1. Identity (C1)
 
 | Item | Exact current value(s) | Where shown | Decision |
