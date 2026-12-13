@@ -7,7 +7,6 @@ import Hero from "@/components/Hero";
 import CategoryJump from "@/components/CategoryJump";
 import ProductsSection from "@/components/ProductsSection";
 import AboutSection from "@/components/AboutSection";
-import DocumentsSection from "@/components/DocumentsSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
@@ -39,9 +38,6 @@ const Index = () => {
           <ProductsSection />
         </Reveal>
         <AboutSection />
-        <Reveal>
-          <DocumentsSection />
-        </Reveal>
         <Reveal>
           <ContactSection />
         </Reveal>
