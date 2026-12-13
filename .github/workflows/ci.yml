@@ -1,4 +1,4 @@
-# M2-CI-01: verification only. No deployment, no secrets, no privileged pull_request_target execution.
+# M2-CI-01 / M2-QUALITY-HARDEN-01: verification only (typecheck and lint are blocking). No deployment, no secrets, no privileged pull_request_target execution.
 # Each result is reported as PASSED / FAILED / SKIPPED / NOT EXECUTED in the run summary and as a check annotation.
 name: CI
 
@@ -83,21 +83,18 @@ jobs:
         env:
           VITE_API_BASE: https://api.ci.invalid
         run: ../.github/scripts/run-optional.sh client "verify:seo" "SEO/prerender verification"
-      - name: Type check (report-only, pre-existing errors)
+      - name: Type check (blocking)
         id: typecheck
-        continue-on-error: true
         run: npx --no-install tsc --noEmit -p tsconfig.app.json
-      - name: Lint (report-only, pre-existing errors)
+      - name: Lint (blocking; react-refresh warnings are development-only and do not fail the step)
         id: lint
-        continue-on-error: true
         run: npm run lint
-      - name: Report-only results
+      - name: Quality gate results
         if: always()
         run: |
-          r() { case "$1" in success) echo PASSED;; failure) echo "FAILED (report-only)";; skipped) echo SKIPPED;; *) echo "NOT EXECUTED";; esac; }
+          r() { case "$1" in success) echo PASSED;; failure) echo FAILED;; skipped) echo SKIPPED;; *) echo "NOT EXECUTED";; esac; }
           echo "| client typecheck | $(r '${{ steps.typecheck.outcome }}') |" >> "$GITHUB_STEP_SUMMARY"
           echo "| client lint | $(r '${{ steps.lint.outcome }}') |" >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=client report-only::typecheck=${{ steps.typecheck.outcome }} lint=${{ steps.lint.outcome }}"
 
   audit:
     name: production dependency audit

@@ -81,6 +81,13 @@ export function describeOutcome(outcome: SubmitOutcome, success: SuccessCopy): F
       return fail("No confirmation received", `We didn't get a confirmation in time, so your request may still have arrived.${directContact(" Before sending it again, you can check with us:")}`)
     case "misconfigured":
       return fail("Online requests are unavailable", directContact("Please contact us directly:").trim() || "Please try again later.")
+    case "unexpected":
+      // A 2xx whose body is not the contract: the server may well have stored the request, so make no claim either way and
+      // ask the customer to check before resending (same wording as a timeout) rather than inviting a duplicate.
+      if (outcome.status !== undefined && outcome.status >= 200 && outcome.status < 300) {
+        return fail("No confirmation received", `We didn't get a clear confirmation, so your request may still have arrived.${directContact(" Before sending it again, you can check with us:")}`)
+      }
+      return fail("Something went wrong", `Your request may not have been sent. Please try again later.${directContact()}`)
     default:
       return fail("Something went wrong", `Your request may not have been sent. Please try again later.${directContact()}`)
   }

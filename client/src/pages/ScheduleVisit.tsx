@@ -2,7 +2,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CalendarIcon, MailIcon, PhoneIcon, UserIcon, ClockIcon } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useState } from "react";
@@ -87,7 +86,6 @@ export default function ScheduleVisit() {
                   placeholder="Your full name"
                   value={form.name}
                   onChange={onChange}
-                  icon={<UserIcon className="w-4 h-4" />}
                   required
                   {...errorProps(fieldErrors, "name", ID)}
                 />
@@ -101,7 +99,6 @@ export default function ScheduleVisit() {
                   placeholder="you@example.com"
                   value={form.email}
                   onChange={onChange}
-                  icon={<MailIcon className="w-4 h-4" />}
                   required
                   {...errorProps(fieldErrors, "email", ID)}
                 />
@@ -115,7 +112,6 @@ export default function ScheduleVisit() {
                   placeholder="+254 XXX XXX XXX"
                   value={form.phone}
                   onChange={onChange}
-                  icon={<PhoneIcon className="w-4 h-4" />}
                   required
                   {...errorProps(fieldErrors, "phone", ID)}
                 />
@@ -133,7 +129,6 @@ export default function ScheduleVisit() {
                     type="date"
                     value={form.preferredDate}
                     onChange={onChange}
-                    icon={<CalendarIcon className="w-4 h-4" />}
                     required
                     {...errorProps(fieldErrors, "preferredDate", ID)}
                   />
@@ -148,7 +143,6 @@ export default function ScheduleVisit() {
                     type="time"
                     value={form.preferredTime}
                     onChange={onChange}
-                    icon={<ClockIcon className="w-4 h-4" />}
                     required
                     {...errorProps(fieldErrors, "preferredTime", ID)}
                   />
