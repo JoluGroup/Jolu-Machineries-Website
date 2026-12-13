@@ -11,10 +11,10 @@ const { createLogger } = require("../logger");
 const { ensureIndexes } = require("../indexes");
 const { start } = require("./helpers");
 
-const PASSWORD = "S3cretPassw0rd";
-const USER = "jolu_machineries_app";
-const URI = `mongodb+srv://${USER}:${PASSWORD}@jolu-websites.kjwfoym.mongodb.net/jolu_machineries?retryWrites=true`;
-const LEAKS = [PASSWORD, USER, "jolu-websites", "kjwfoym", "mongodb+srv", "mongodb://"];
+const PASSWORD = "SyntheticPassw0rdMarker"; // synthetic placeholder, not a real credential
+const USER = "synthetic_test_user";
+const URI = `mongodb+srv://${USER}:${PASSWORD}@synthetic-cluster.example.com/synthetic_db?retryWrites=true`;
+const LEAKS = [PASSWORD, USER, "synthetic-cluster", "mongodb+srv", "mongodb://"];
 
 const capture = () => { const lines = []; const sink = { log: (l) => lines.push(l), warn: (l) => lines.push(l), error: (l) => lines.push(l) }; return { lines, logger: createLogger(sink) }; };
 const assertClean = (text) => { for (const s of LEAKS) assert.ok(!String(text).includes(s), `output must not contain "${s}"`); };
@@ -66,7 +66,7 @@ test("hostile or malformed values are dropped, never copied", () => {
   const longName = classifyMongoError(Object.assign(new Error("x"), { codeName: "A".repeat(41), code: 1.5 }));
   assert.equal(longName.codeName, "Unrecognized"); assert.equal(longName.code, undefined);
   // letters-only text that merely LOOKS like a code name must not pass either
-  for (const t of [PASSWORD.replace(/\d/g, "x"), "jolumachineriesapp", "AuthenticationFailedForUser", "authenticationfailed"]) {
+  for (const t of [PASSWORD.replace(/\d/g, "x"), USER.replace(/_/g, ""), "AuthenticationFailedForUser", "authenticationfailed"]) {
     assert.equal(classifyMongoError(Object.assign(new Error("x"), { codeName: t })).codeName, "Unrecognized", t);
   }
   assert.equal(classifyMongoError(Object.assign(new Error("x"), { code: Infinity })).code, undefined);
@@ -79,7 +79,7 @@ test("code 8000 is not treated as proof of bad credentials; only code 18 is 'aut
 });
 
 test("DNS failures are categorised from a fixed code set without copying the string; subclasses keep server_error", () => {
-  const dns = Object.assign(new Error(`querySrv ENOTFOUND _mongodb._tcp.jolu-websites.kjwfoym.mongodb.net ${PASSWORD}`), { code: "ENOTFOUND", hostname: "jolu-websites.kjwfoym.mongodb.net" });
+  const dns = Object.assign(new Error(`querySrv ENOTFOUND _mongodb._tcp.synthetic-cluster.example.com ${PASSWORD}`), { code: "ENOTFOUND", hostname: "synthetic-cluster.example.com" });
   assert.deepEqual(classifyMongoError(dns), { name: "Other", category: "dns" });
   assertClean(JSON.stringify(classifyMongoError(dns)));
   assert.equal(classifyMongoError(Object.assign(new Error("x"), { code: "SOMETHING_ELSE" })).category, "unknown");
