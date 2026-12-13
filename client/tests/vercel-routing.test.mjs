@@ -21,10 +21,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"))
 const IMMUTABLE = "public, max-age=31536000, immutable"
 
-const phase = { filesystem: [], hit: [] }
+const phase = { default: [], filesystem: [], hit: [] }
 {
-  let cur = null
-  for (const r of cfg.routes) { if (r.handle) { cur = r.handle; assert.ok(cur in phase, `unexpected phase ${cur}`); continue } assert.ok(cur, "route before any handle phase"); phase[cur].push(r) }
+  let cur = "default" // routes before the first handle phase run first (M2-SECURITY-HARDEN-01 header rule)
+  for (const r of cfg.routes) { if (r.handle) { cur = r.handle; assert.ok(cur in phase, `unexpected phase ${cur}`); continue } phase[cur].push(r) }
 }
 const re = (src) => new RegExp(`^${src}$`) // Vercel anchors route sources
 const exists = (p) => { try { return fs.statSync(path.join(ROOT, "public", p)).isFile() } catch { return false } }
@@ -56,6 +56,11 @@ function respond(p) {
 
 test("config shape: routes only (no headers/rewrites keys that would run before the filesystem phase)", () => {
   assert.deepEqual(Object.keys(cfg), ["routes"])
+  assert.equal(phase.default.length, 1, "exactly one pre-filesystem rule: the security-header rule")
+  assert.equal(phase.default[0].continue, true)
+  assert.equal(phase.default[0].dest, undefined)
+  assert.equal(phase.default[0].status, undefined)
+  assert.deepEqual(Object.keys(phase.default[0].headers).filter((h) => /cache/i.test(h)), [], "the default-phase rule must never set Cache-Control (404s would inherit it)")
   assert.deepEqual(cfg.routes.filter((r) => r.handle).map((r) => r.handle), ["filesystem", "hit"], "phase order")
   assert.equal(phase.filesystem.length, 2)
   assert.equal(phase.filesystem[0].dest, "/$1.html")
