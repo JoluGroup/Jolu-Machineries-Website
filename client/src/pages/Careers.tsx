@@ -59,7 +59,7 @@ const Careers: React.FC = () => {
     <>
       <Header />
 
-      <main className="bg-[#F7FAF4] text-[#0B3D24] py-12">
+      <main id="main-content" tabIndex={-1} className="bg-[#F7FAF4] text-[#0B3D24] py-12">
         <div className="container mx-auto px-4 max-w-6xl">
           {/* Hero Section */}
           <section className="text-center mb-12">

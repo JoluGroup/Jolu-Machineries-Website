@@ -71,7 +71,7 @@ const Gallery = () => {
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-black transition-colors duration-500">
       <Header />
-      <main className="flex-grow py-16 px-4 sm:px-6 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="flex-grow py-16 px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 relative">
           <h1 className="text-4xl font-bold text-gray-800 dark:text-white">Gallery</h1>
           <div className="absolute top-3/4 left-0 right-0 h-1 bg-green-700 max-w-[100px] mx-auto mt-2"></div>

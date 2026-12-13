@@ -28,7 +28,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         {/* Each wrapper fades + slides up once as it scrolls into view (native IntersectionObserver).
             AboutSection keeps its own framer-motion entrance, so it is intentionally not wrapped. */}

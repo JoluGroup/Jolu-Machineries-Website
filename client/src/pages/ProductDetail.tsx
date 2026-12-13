@@ -26,7 +26,7 @@ const ProductDetail = () => {
   return (
     <>
       <Header />
-      <main className="bg-background text-foreground">
+      <main id="main-content" tabIndex={-1} className="bg-background text-foreground">
         <section className="max-w-7xl mx-auto px-4 py-16">
           <div className="grid md:grid-cols-2 gap-10 items-center">
             <ResponsiveImage sizes="(min-width: 768px) 50vw, 100vw" priority

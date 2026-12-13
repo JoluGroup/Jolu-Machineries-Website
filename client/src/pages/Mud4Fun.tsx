@@ -70,7 +70,7 @@ const Mud4Fun: React.FC = () => {
         </motion.div>
       </section>
 
-      <main className="bg-white dark:bg-green-900 text-zinc-900 dark:text-zinc-100 py-16">
+      <main id="main-content" tabIndex={-1} className="bg-white dark:bg-green-900 text-zinc-900 dark:text-zinc-100 py-16">
         <div className="container mx-auto px-4 max-w-6xl space-y-20">
 
           {/* HIGHLIGHTS */}

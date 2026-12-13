@@ -109,7 +109,7 @@ useEffect(() => {
     <>
       <Header />
 
-      <main className="bg-white dark:bg-green-900 text-zinc-900 dark:text-zinc-100 py-12">
+      <main id="main-content" tabIndex={-1} className="bg-white dark:bg-green-900 text-zinc-900 dark:text-zinc-100 py-12">
         <div className="container mx-auto px-4 max-w-5xl">
           {/* Page Header */}
           <header className="mb-8">

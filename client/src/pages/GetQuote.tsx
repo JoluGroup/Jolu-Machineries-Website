@@ -43,7 +43,7 @@ const GetQuote = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow bg-white dark:bg-zinc-900 text-black dark:text-white">
+      <main id="main-content" tabIndex={-1} className="flex-grow bg-white dark:bg-zinc-900 text-black dark:text-white">
         <div className="max-w-3xl mx-auto p-6">
           <h1 className="text-4xl font-bold mb-6 text-primary">Request a Quote</h1>
           <p className="text-muted-foreground mb-8">Tell us what you need and where you are. We'll send a tailored quote.</p>
@@ -83,9 +83,9 @@ const GetQuote = () => {
             </div>
 
             <div>
-              <label className="block mb-2 font-medium">Product Interest</label>
+              <label htmlFor={`${ID}-productInterest`} className="block mb-2 font-medium">Product Interest</label>
               <Select value={form.productInterest || ""} onValueChange={(v) => setForm((s) => ({ ...s, productInterest: v }))}>
-                <SelectTrigger aria-label="Product Interest"><SelectValue placeholder="Select product category" /></SelectTrigger>
+                <SelectTrigger id={`${ID}-productInterest`} aria-label="Product Interest"><SelectValue placeholder="Select product category" /></SelectTrigger>
                 <SelectContent>
                   {productOptions.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                 </SelectContent>

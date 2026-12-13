@@ -40,6 +40,7 @@ const UsedTractors = () => {
       {/* Header */}
       <Header />
 
+      <main id="main-content" tabIndex={-1}>
       {/* Hero Section */}
       <section className="relative hero-gradient">
         <ResponsiveImage sizes="100vw" priority
@@ -241,6 +242,8 @@ const UsedTractors = () => {
           </RegistryLink>
         </div>
       </section>
+
+      </main>
 
       {/* Footer */}
       <Footer />

@@ -33,7 +33,7 @@ const KTNInterview = () => {
       </div>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-12 flex justify-center">
+      <main id="main-content" tabIndex={-1} className="container mx-auto px-4 py-12 flex justify-center">
         <div className="w-full max-w-3xl text-center">
           {visible(media.ktnFeature) && (
           <motion.p

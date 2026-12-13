@@ -109,7 +109,7 @@ const NakuruLaunch: React.FC = () => {
     <>
       <Header />
 
-      <main className="bg-background text-foreground">
+      <main id="main-content" tabIndex={-1} className="bg-background text-foreground">
         {/* Hero */}
         <section className="relative min-h-[75vh] flex items-center hero-gradient overflow-hidden">
           <ResponsiveImage sizes="100vw" priority
