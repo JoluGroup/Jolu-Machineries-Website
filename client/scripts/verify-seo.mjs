@@ -153,4 +153,9 @@ if (errors.length) {
   if (process.env.GITHUB_ACTIONS) for (const e of errors.slice(0, 40)) console.log(`::error title=verify-seo::${e.replace(/%/g, "%25").replace(/\n/g, "%0A")}`)
   process.exit(1)
 }
+// RB-13: no downloadable document may ship (they carried unverified prices, specifications and addresses).
+for (const base of [path.resolve("public"), path.resolve("dist"), out]) {
+  if (!fs.existsSync(base)) continue
+  for (const f of walk(base)) if (/\.(pdf|docx?|xlsx?|pptx?|csv|zip|rtf)$/i.test(f)) fail(`downloadable document shipped: ${path.relative(process.cwd(), f)}`)
+}
 console.log(`verify-seo: OK (${pages.length} pages, ${locs.length} sitemap URLs, preview build noindex)`)

@@ -45,28 +45,24 @@ useEffect(() => {
       name: "John",
       title: "Chief Executive Officer",
       image: "/lovable-uploads/event/john.jpg",
-      speech: "/lovable-uploads/docs/Speech-by-CEO.pdf",
       video: "https://drive.google.com/file/d/1QcPFfTS2qR_zRqkZoa4S7F7cU_1s5YT2/view?usp=sharing",
     },
     {
       name: "Lucy",
       title: "Managing Director",
       image: "/lovable-uploads/event/lucy.jpg",
-      speech: "/lovable-uploads/docs/Speech-by-MD.pdf",
       video: "https://drive.google.com/file/d/1ZQAKAinpavSmVZz4LekYPEV7E8kqPs2Z/view?usp=sharing",
     },
     {
       name: "Shem",
       title: "Director of Operations",
       image: "/lovable-uploads/event/shem.jpg",
-      speech: "/lovable-uploads/docs/Speech-by-GM.pdf",
       video: "https://drive.google.com/file/d/1CO7bdTc7JFtaDIfT7N7sNP1YxjiwnFTA/view?usp=drive_link",
     },
     {
       name: "Hesbon",
       title: "Partner",
       image: "/lovable-uploads/event/hesbon.jpg",
-      speech: "/lovable-uploads/docs/Speech-by-Partner.pdf",
       video: "https://drive.google.com/file/d/1L4dmoqp15f_E-Z_NKfJ6JPD65YwYM_lg/view?usp=drive_link",
     },
     {
@@ -153,7 +149,6 @@ useEffect(() => {
               <h2 className="text-xl font-semibold mt-4 text-[hsl(var(--primary))]">Speakers & Presentations</h2>
               <div className="grid md:grid-cols-2 gap-6 mt-4">
                 {speakers.map((speaker) => {
-                  const onlyWatch = speaker.name === "Kelvin" || speaker.name === "Pastor Caroline";
 
                   return (
                     <div key={speaker.name} className="bg-zinc-50 dark:bg-zinc-800 p-4 rounded-lg shadow-sm">
@@ -167,11 +162,6 @@ useEffect(() => {
 
                       {/* Action buttons */}
                       <div className="flex space-x-3">
-                        {!onlyWatch && speaker.speech && (
-                          <a href={speaker.speech} target="_blank" rel="noopener noreferrer">
-                            <Button size="sm">Read Speech</Button>
-                          </a>
-                        )}
                         {speaker.video && (
                           <a href={speaker.video} target="_blank" rel="noopener noreferrer">
                             <Button variant="outline" size="sm">Watch Presentation</Button>

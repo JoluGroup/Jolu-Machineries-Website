@@ -45,7 +45,6 @@ const Header = () => {
       dropdown: true,
       items: [
         { name: "About Us", href: "/#about" },
-        { name: "Documents", href: "/#documents" },
       ],
     },
     {
