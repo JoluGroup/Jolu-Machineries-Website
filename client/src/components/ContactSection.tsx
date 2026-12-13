@@ -11,8 +11,7 @@ import { missingSelections } from "@/lib/submit-feedback";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import { productOptions, countyOptions } from "@/data/options";
-import { emails, locations, mailHref, phones, telHref, visible, waHref } from "@/config/business";
-import MapEmbed from "@/components/MapEmbed";
+import { emails, mailHref, officeTitle, phones, service, telHref, visible, visibleOffices, locations, waHref } from "@/config/business";
 
 type Form = {
   name: string;
@@ -55,9 +54,9 @@ const ContactSection = () => {
 
   const contactInfo = [
     { icon: Mail, title: "Email", details: [visible(emails.general)].filter(Boolean) as string[], action: "Send Email" },
-    { icon: Phone, title: "Phone", details: [[visible(phones.primary)?.display, visible(phones.secondary)?.display].filter(Boolean).join(" | ")].filter(Boolean), action: "Call Now" },
-    { icon: MapPin, title: "Locations", details: [...(visible(locations.contactSummary) ?? [])], action: "Get Directions" },
-    { icon: Clock, title: "Business Hours", details: [...(visible(locations.hours) ?? [])], action: "Schedule Visit" },
+    { icon: Phone, title: "Phone", details: [visible(phones.primary)?.display, visible(phones.secondary)?.display].filter(Boolean) as string[], action: "Call Now" },
+    { icon: MapPin, title: "Locations", details: visibleOffices().map((l) => officeTitle(l)), action: "Get Directions" },
+    { icon: Clock, title: "Office Hours", details: (visible(locations.hours) ?? []).map((r) => r.display), action: "Schedule Visit" },
   ].filter((info) => info.details.length > 0);
 
   return (
@@ -88,6 +87,18 @@ const ContactSection = () => {
                         {info.details.map((d, i) => (
                           <li key={i}>{d}</li>
                         ))}
+                {visible(service.support247) && (
+                  <Card className="product-card">
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <MessageCircle size={18} />
+                        <CardTitle className="text-xl">24/7 Customer Support</CardTitle>
+                      </div>
+                      <p className="text-muted-foreground">{visible(service.support247)}</p>
+                      <p className="mt-2 text-xs text-muted-foreground">Customer support availability. Office and showroom hours are listed under Office Hours.</p>
+                    </CardContent>
+                  </Card>
+                )}
                       </ul>
                       <div className="mt-4 flex gap-2">
                         {info.title === "Phone" && (
@@ -109,12 +120,12 @@ const ContactSection = () => {
                           </Button>
                         )}
                       </div>
-                      {waHref(visible(phones.secondary)) && (
+                      {waHref(visible(phones.primary)) && (
                         <div className="mt-2">
                           <Button
                             variant="secondary"
                             className="w-full justify-start"
-                            onClick={() => { const href = waHref(visible(phones.secondary)); if (href) window.open(href, "_blank"); }}
+                            onClick={() => { const href = waHref(visible(phones.primary)); if (href) window.open(href, "_blank"); }}
                           >
                             <MessageCircle size={16} className="mr-2" /> WhatsApp Chat
                           </Button>
@@ -259,69 +270,23 @@ const ContactSection = () => {
                       </Button>
                     </form>
 
-                    {/* Maps Section */}
-                    {/* M2-INTEG-02: each location card is a C7 claim; production (strict) hides pending ones. */}
-                    {[locations.nairobi, locations.nakuru, locations.nakuruKfa, locations.migoriFloating].some(visible) && (
+                    {/* Offices: text addresses from the verified registry. Maps are withheld until each destination is verified
+                        against the owner-approved location (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01). */}
+                    {visibleOffices().length > 0 && (
                     <div className="mt-10 space-y-6">
                       <h3 className="text-xl font-semibold">Find Us</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Nairobi — location name only, intentionally map-free */}
-                        {visible(locations.nairobi) && (
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
+                        {visibleOffices().map((l) => (
+                        <div key={l.name} className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
                           <div className="flex items-start gap-2">
                             <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Head Office – Thome, Nairobi</h4>
+                            <div>
+                              <h4 className="font-medium">{officeTitle(l)}</h4>
+                              <p className="text-sm text-muted-foreground">{l.address}</p>
+                            </div>
                           </div>
                         </div>
-                        )}
-
-                        {/* Nakuru Map */}
-                        {visible(locations.nakuru) && (
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                          <div className="flex items-start gap-2 mb-3">
-                            <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Regional Office & Showroom – Nakuru, Kenya</h4>
-                          </div>
-                          <MapEmbed
-                            title="Map showing Jolu Machineries Nakuru Regional Office & Showroom"
-                            label="Nakuru Regional Office & Showroom"
-                            query="P357+5JP, Nakuru"
-                            embedSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1328.126918773704!2d36.06425771376447!3d-0.29232555730089016!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x18298dc3daec4f73%3A0x9502bd597c8842f0!2sP357%2B5JP%2C%20Nakuru!5e0!3m2!1sen!2ske!4v1774359316918!5m2!1sen!2ske"
-                          />
-                        </div>
-                        )}
-
-                        {/* Nakuru KFA Map */}
-                        {visible(locations.nakuruKfa) && (
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                          <div className="flex items-start gap-2 mb-3">
-                            <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Office (Machineries & Security) – KFA Building, Nakuru</h4>
-                          </div>
-                          <MapEmbed
-                            title="Map showing Jolu Machineries Nakuru branch (KFA Building)"
-                            label="KFA Building, Nakuru"
-                            query="KFA Building, Nakuru"
-                            embedSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15958.37956243454!2d36.05669568715821!3d-0.28648409808689044!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182aa60a63f693e9%3A0xaba0a02d31f7b4d5!2sKFA%20Building%2C%20Nakuru!5e0!3m2!1sen!2ske!4v1723810622341!5m2!1sen!2ske"
-                          />
-                        </div>
-                        )}
-
-                        {/* Rongo Map */}
-                        {visible(locations.migoriFloating) && (
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                          <div className="flex items-start gap-2 mb-3">
-                            <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Office - Quickfill Service Station – Rongo, Migori</h4>
-                          </div>
-                          <MapEmbed
-                            title="Map showing Jolu Machineries Rongo/Migori branch"
-                            label="Quickfill Rongo Station, Migori"
-                            query="Quickfill Rongo Station"
-                            embedSrc="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.472100426641!2d34.606213499999996!3d-0.7548144999999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182b496e03a56399%3A0xc2ad096c1f16c391!2sQUICKFILL%20RONGO%20STATION!5e0!3m2!1sen!2ske!4v1774360053586!5m2!1sen!2ske"
-                          />
-                        </div>
-                        )}
+                        ))}
                       </div>
                     </div>
                     )}

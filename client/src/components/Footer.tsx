@@ -1,5 +1,5 @@
 import { Mail, Phone, MapPin, Facebook, Instagram, Linkedin, ArrowUp } from "lucide-react";
-import { emails, locations, manufacturer, phones, social, visible, waHref } from "@/config/business";
+import { emails, manufacturer, officeTitle, phones, social, telHref, visibleOffices, visible, waHref } from "@/config/business";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -8,7 +8,6 @@ import { useLocation, Link } from "react-router-dom";
 import RegistryLink from "@/components/RegistryLink";
 import { CookieSettingsButton } from "@/privacy/ConsentBanner";
 
-const footerLocations = [locations.nairobi, locations.nakuru, locations.migoriFooter].map((c) => visible(c)).filter((l): l is NonNullable<typeof l> => Boolean(l));
 
 const Footer = () => {
   const location = useLocation();
@@ -75,12 +74,12 @@ const Footer = () => {
             </div>
 
             <div className="space-y-3">
-              {visible(phones.primaryLocalDisplay) && (
-                <div className="flex items-center space-x-3">
+              {[phones.primary, phones.secondary].map((c) => visible(c)).filter((p): p is NonNullable<typeof p> => Boolean(p)).map((p) => (
+                <div key={p.e164} className="flex items-center space-x-3">
                   <Phone size={18} className="text-primary-glow shrink-0" />
-                  <span className="text-white/80">{visible(phones.primaryLocalDisplay)}</span>
+                  <a href={telHref(p)} className="text-white/80 hover:text-primary-glow">{p.display}</a>
                 </div>
-              )}
+              ))}
               {visible(emails.general) && (
                 <div className="flex items-center space-x-3">
                   <Mail size={18} className="text-primary-glow shrink-0" />
@@ -90,19 +89,16 @@ const Footer = () => {
               {visible(phones.afterSales) && (
                 <div className="flex items-center space-x-3">
                   <Phone size={18} className="text-primary-glow shrink-0" />
-                  <span className="text-white/80">After-Sales Department: {visible(phones.afterSales)}</span>
+                  <span className="text-white/80">After-Sales Department: <a href={telHref(visible(phones.afterSales))} className="hover:text-primary-glow">{visible(phones.afterSales)?.display}</a></span>
                 </div>
               )}
 
-              {footerLocations.map((loc) => (
+              {visibleOffices().map((loc) => (
                 <div key={loc.name} className="flex items-start space-x-3">
                   <MapPin size={18} className="text-primary-glow mt-0.5 shrink-0" />
                   <div className="leading-snug">
-                    <p className="font-semibold text-white">{loc.name === "Nairobi" ? loc.name : `${loc.name} — ${loc.label}`}</p>
-                    <p className="text-sm text-white/70">{loc.name === "Nairobi" ? `${loc.label} - ${loc.address}` : loc.address}</p>
-                    {loc.name === "Nakuru" && visible(phones.secondaryLocalDisplay) && (
-                      <p className="text-sm text-white/70">{visible(phones.secondaryLocalDisplay)}</p>
-                    )}
+                    <p className="font-semibold text-white">{officeTitle(loc)}</p>
+                    <p className="text-sm text-white/70">{loc.address}</p>
                   </div>
                 </div>
               ))}

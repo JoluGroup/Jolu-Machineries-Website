@@ -53,11 +53,22 @@ test("every claim has an id, owner item C1-C20, a valid status and a recorded so
   for (let i = 1; i <= 19; i++) assert.ok(items.has(`C${i}`), `C${i} missing from registry`)
 })
 
-test("only owner-directed claims are verified: the public-facing brand (M2-INTEG-02 §7); legal name stays pending", () => {
-  assert.deepEqual(reg.ALL_CLAIMS.filter((c) => c.status === "verified").map((c) => c.id), ["identity.displayName"])
+test("only owner-approved claims are verified (M2-INTEG-02 brand; M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01 business information)", () => {
+  assert.deepEqual(reg.ALL_CLAIMS.filter((c) => c.status === "verified").map((c) => c.id), [
+    "identity.legalName", "identity.displayName",
+    "phone.primary", "phone.secondary", "phone.afterSales", "email.general",
+    "location.nairobi", "location.nakuru", "location.migori", "location.hours",
+    "social.instagram", "social.tiktok", "social.facebook", "service.247",
+  ])
   assert.equal(reg.identity.displayName.value, "JOLU MACHINERIES")
   assert.match(reg.identity.displayName.source, /Owner directive M2-INTEG-02/)
-  assert.equal(reg.identity.legalName.status, "pending")
+  assert.equal(reg.identity.legalName.value, "Jolu Agricultural & Construction Machineries")
+  // Every owner-approved claim records the approval it rests on.
+  for (const c of reg.ALL_CLAIMS.filter((c) => c.status === "verified" && c.id !== "identity.displayName")) assert.match(c.source, /Owner approval 2026-12-13/, c.id)
+  // Not approved by the owner: stay pending or withheld.
+  assert.equal(reg.identity.groupName.status, "pending")
+  assert.equal(reg.emails.gmail.status, "unsupported")
+  assert.equal(reg.emails.group.status, "unsupported")
 })
 
 test("visible(): verified and pending shown, unsupported never; forStructuredData(): verified only", () => {
@@ -68,22 +79,28 @@ test("visible(): verified and pending shown, unsupported never; forStructuredDat
   assert.equal(reg.forStructuredData(mk("verified")), "v")
   assert.equal(reg.forStructuredData(mk("pending")), undefined)
   assert.equal(reg.forStructuredData(mk("unsupported")), undefined)
-  // With today's registry no identity, contact or location value is eligible for structured data.
+  // Only verified claims are eligible for structured data.
   for (const c of reg.ALL_CLAIMS.filter((c) => c.status !== "verified")) assert.equal(reg.forStructuredData(c), undefined, c.id)
 })
 
 test("strict mode (VITE_CLAIMS_STRICT=true) hides pending claims from visible content too", async () => {
   const strict = await bundle("src/config/business.ts", "claims-registry-strict", { "import.meta.env.VITE_CLAIMS_STRICT": '"true"' })
   assert.equal(strict.STRICT, true)
-  assert.equal(strict.visible(strict.phones.primary), undefined)
-  assert.equal(strict.visible({ ...strict.phones.primary, status: "verified" })?.e164, "+254705038679")
+  assert.equal(strict.visible(strict.stats.homepage), undefined, "a pending claim is hidden in strict mode")
+  assert.equal(strict.visible(strict.phones.primary)?.e164, "+254705038679", "a verified claim is still shown in strict mode")
+  assert.equal(strict.visible({ ...strict.stats.homepage, status: "verified" })?.length, 3)
   assert.equal(reg.STRICT, false)
 })
 
-test("conflicts are recorded, not resolved: both Migori addresses and all three emails remain distinct entries", () => {
-  assert.notEqual(reg.locations.migoriFooter.value.address, reg.locations.migoriFloating.value.address)
-  assert.deepEqual(new Set([reg.emails.general.value, reg.emails.gmail.value, reg.emails.group.value]).size, 3)
-  assert.equal(reg.social.facebook.status, "unsupported")
+test("owner decisions resolved the earlier conflicts: one Migori office, one public email, unapproved values withheld", () => {
+  assert.equal(reg.locations.migori.value.address, "Near KENGAS")
+  assert.equal(reg.emails.general.value, "info@jolumachineries.com")
+  assert.equal(reg.emails.gmail.value, "")
+  assert.equal(reg.emails.group.value, "")
+  assert.equal("nakuruKfa" in reg.locations, false, "the KFA Building location is removed from Machineries")
+  assert.equal("migoriFloating" in reg.locations, false)
+  assert.equal("contactSummary" in reg.locations, false)
+  assert.equal(reg.social.facebook.value, "https://www.facebook.com/jolumachineries/")
   assert.equal(reg.testimonials.status, "unsupported")
   assert.equal(reg.spareParts.stockBadges.status, "unsupported")
   assert.equal(reg.manufacturer.relationship.status, "unsupported")
@@ -116,7 +133,7 @@ test("<AboutSection> renders no testimonials, no superlative manufacturer wordin
   assert.deepEqual(forbiddenIn(html), [], "AboutSection")
   assert.ok(html.includes("supplies Zoomlion tractors, harvesters and farm implements"), "neutral description present")
   assert.ok(html.includes("5+ Years Experience"), "experience card still rendered from the registry")
-  assert.ok(html.includes("24/7 Support"), "pending service claims still shown (non-strict)")
+  assert.ok(html.includes("24/7 Customer Support"), "verified 24/7 customer support card shown")
   assert.ok(!/<svg[^>]*text-yellow-400/.test(html), "no star ratings rendered")
 })
 
@@ -124,7 +141,8 @@ test("<Footer> renders registry contacts, no Facebook search link and the neutra
   const { default: Footer } = await bundle("src/components/Footer.tsx", "claims-footer")
   const html = render(Footer)
   assert.deepEqual(forbiddenIn(html), [], "Footer")
-  for (const s of ["0705 038 679", "info@jolumachineries.com", "0721 700 393", "Near KENGAS Rongo, Migori, Kenya", "0743 682 700", "https://wa.me/254705038679", "instagram.com/jolu_machineries"]) assert.ok(html.includes(s), `Footer lost ${s}`)
+  for (const s of ["+254 705 038 679", "info@jolumachineries.com", "+254 721 700 393", "Rongo/Migori — Office", "Near KENGAS", "Nairobi — Head Office", "Thome, Nairobi", "Nakuru — Showroom", "opposite Nakuru Athletics Club, next to Evans Hospital", "+254 743 682 700", "tel:+254705038679", "https://wa.me/254705038679", "instagram.com/jolu_machineries", "tiktok.com/@jolumachineries", "facebook.com/jolumachineries"]) assert.ok(html.includes(s), `Footer lost ${s}`)
+  for (const s of ["Quickfill", "KFA Building", "Near KENGAS Rongo"]) assert.ok(!html.includes(s), `Footer still shows ${s}`)
   assert.ok(html.includes(reg.manufacturer.neutralDescription))
   assert.ok(!/href="(undefined|)"/.test(html), "no empty or undefined hrefs")
 })
@@ -139,10 +157,10 @@ test("<SparePartsSection> shows 'Ask for availability' instead of hard-coded sto
 test("<FloatingContact> and <Header> keep their previously published values via the registry", async () => {
   const { default: Header } = await bundle("src/components/Header.tsx", "claims-header")
   const h = render(Header)
-  assert.ok(h.includes("+254 705 038 679 | 0743 682 700"), "header phone line unchanged")
+  assert.ok(h.includes("+254 705 038 679 | +254 743 682 700"), "header phone line in international format")
   assert.ok(h.includes("info@jolumachineries.com"))
   const src = fs.readFileSync(path.join(ROOT, "src/components/FloatingContact.tsx"), "utf8")
-  assert.match(src, /locations\.migoriFloating/)
+  assert.match(src, /visibleOffices\(\)/, "floating contact lists the registry offices")
   assert.match(src, /waHref\(visible\(phones\.primary\)\)/)
 })
 
@@ -185,7 +203,7 @@ test("strict mode degrades gracefully: no undefined or empty links, no empty con
     assert.doesNotMatch(html, /href="(undefined|null|)[?"]/, `${entry}: undefined/empty href`)
     assert.doesNotMatch(html, /(mailto|tel):(undefined)?[?"]|wa\.me\/undefined/, `${entry}: empty contact link`)
     assert.doesNotMatch(html, /<a(?=[\s>])(?![^>]*\shref=)[^>]*>/, `${entry}: anchor without href`)
-    for (const s of ["0705 038 679", "0743 682 700", "info@jolumachineries.com", "0721 700 393"]) assert.ok(!html.includes(s), `${entry}: pending ${s} shown in strict mode`)
+    for (const s of ["Tractors Sold", "Happy Customers", "within 24 hours", "KFA Building", "Quickfill", "jolumachineries@gmail.com", "info@jolugroup.com"]) assert.ok(!html.includes(s), `${entry}: pending or withheld ${s} shown in strict mode`)
   }
 })
 
@@ -194,8 +212,8 @@ test("default (non-strict) links are byte-identical to the previously published 
   assert.ok(render(Hero).includes('href="https://wa.me/254705038679?text=Hello%20Jolu%20Machineries%2C%20I%20would%20like%20to%20inquire%20about%20your%20machinery%20fleet."'))
   assert.equal(reg.mailHref(reg.emails.general.value, "Application for Director - Operations & Head of Operations"),
     "mailto:info@jolumachineries.com?subject=Application%20for%20Director%20-%20Operations%20%26%20Head%20of%20Operations")
-  assert.equal(reg.mailHref([reg.emails.general.value, reg.emails.gmail.value], " Inquiry - Jolu Machineries"),
-    "mailto:info@jolumachineries.com,jolumachineries@gmail.com?subject=%20Inquiry%20-%20Jolu%20Machineries")
+  assert.equal(reg.mailHref([reg.emails.general.value, reg.visible(reg.emails.gmail)], " Inquiry - Jolu Machineries"),
+    "mailto:info@jolumachineries.com?subject=%20Inquiry%20-%20Jolu%20Machineries", "the unapproved Gmail address is dropped from the News mailto")
   assert.equal(reg.mailHref([undefined, undefined]), undefined)
   assert.equal(reg.waHref(undefined, "x"), undefined)
 })
@@ -207,12 +225,13 @@ test("M2-CLAIMS-02: production builds hide every pending claim (prerender and cl
   assert.equal(regProd.STRICT, true, "strict is forced in production, with no opt-out")
   for (const c of regProd.ALL_CLAIMS.filter((c) => c.status === "pending")) assert.equal(regProd.visible(c), undefined, c.id)
   assert.equal(regProd.visible(regProd.identity.displayName), "JOLU MACHINERIES", "verified brand still shown")
+  for (const c of regProd.ALL_CLAIMS.filter((c) => c.status === "verified")) assert.notEqual(regProd.visible(c), undefined, `${c.id} verified but hidden in production`)
   const regPreview = await bundle("src/config/business.ts", "claims-registry-preview", { "import.meta.env.VITE_DEPLOY_ENV": '"preview"' })
   assert.equal(regPreview.STRICT, false, "previews show pending values for owner review")
   for (const [entry, name] of [["src/components/Footer.tsx", "prod-footer"], ["src/components/Header.tsx", "prod-header"], ["src/components/Hero.tsx", "prod-hero"], ["src/components/AboutSection.tsx", "prod-about"], ["src/pages/KTNInterview.tsx", "prod-ktn"], ["src/pages/News.tsx", "prod-news"], ["src/components/ContactSection.tsx", "prod-contact"]]) {
     const { default: Comp } = await bundle(entry, name, prod)
     const html = render(Comp)
-    for (const s of ["0705 038 679", "0743 682 700", "0721 700 393", "info@jolumachineries.com", "Tractors Sold", "Happy Customers", "24/7 Support", "within 24 hours", "feature on KTN", "Richard Nyango", "Faith Cherotich", "Equity Bank Representative", "Key Client Testimonial", "Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "Find Us"]) assert.ok(!html.includes(s), `${entry}: pending "${s}" visible in production`)
+    for (const s of ["Tractors Sold", "Happy Customers", "24/7 Support", "within 24 hours", "feature on KTN", "Richard Nyango", "Faith Cherotich", "Equity Bank Representative", "Key Client Testimonial", "Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "jolumachineries@gmail.com", "info@jolugroup.com", "Near KENGAS Rongo"]) assert.ok(!html.includes(s), `${entry}: pending "${s}" visible in production`)
     assert.doesNotMatch(html, /href="(undefined|null|)[?"]/, `${entry}: broken link in production`)
   }
   const src = fs.readFileSync(path.join(ROOT, "vite.config.ts"), "utf8") + fs.readFileSync(path.join(ROOT, "scripts/prerender.mjs"), "utf8")
@@ -237,4 +256,94 @@ test("M2-CLAIMS-FINAL-01 / M2-PRIVACY-HARDEN-01: newsletter offers stay unsuppor
   assert.ok(!/exclusive offers/i.test(html), "no offers promised while unsupported, even in previews")
   assert.ok(!/newsletter|subscribe|stay updated|farming tips|type="email"/i.test(html), "no newsletter invitation or email field while collection is disabled")
   assert.ok(/Follow Us/.test(html), "social links heading remains")
+})
+
+// ---------------------------------------------------------------- M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01 (RB-04)
+const PROD = { "import.meta.env.VITE_DEPLOY_ENV": '"production"' }
+
+test("RB-04 production rendering: every owner-approved contact, office, hours and social value reaches production, consistently", async () => {
+  for (const [entry, name] of [["src/components/Footer.tsx", "rb04-footer"], ["src/components/Header.tsx", "rb04-header"], ["src/components/ContactSection.tsx", "rb04-contact"], ["src/components/FloatingContact.tsx", "rb04-floating"], ["src/components/AboutSection.tsx", "rb04-about"]]) {
+    const { default: Comp } = await bundle(entry, name, PROD)
+    const html = render(Comp)
+    assert.doesNotMatch(html, /href="(undefined|null|)[?"]/, `${entry}: broken link`)
+    // No local-format, outdated or unapproved variants anywhere.
+    for (const s of ["0705 038 679", "0743 682 700", "0721 700 393", "Quickfill", "KFA Building", "Near KENGAS Rongo", "Main Office", "jolumachineries@gmail.com", "info@jolugroup.com"]) assert.ok(!html.includes(s), `${entry}: unapproved or outdated "${s}" in production`)
+  }
+  const { default: Footer } = await bundle("src/components/Footer.tsx", "rb04-footer2", PROD)
+  const f = render(Footer)
+  for (const s of ["+254 705 038 679", "+254 743 682 700", "+254 721 700 393", "info@jolumachineries.com", "Nairobi — Head Office", "Nakuru — Showroom", "Rongo/Migori — Office"]) assert.ok(f.includes(s), `production footer lacks ${s}`)
+  const { default: Contact } = await bundle("src/components/ContactSection.tsx", "rb04-contact2", PROD)
+  const c = render(Contact)
+  assert.ok(c.includes("Office Hours") && c.includes("Mon–Fri: 9:00 AM – 6:00 PM") && c.includes("Sat: 9:00 AM – 1:00 PM") && c.includes("Sun: Closed"))
+  assert.ok(!c.includes("Business Hours"))
+  assert.ok(c.includes("24/7 Customer Support"), "24/7 support is shown as its own card")
+  assert.ok(!/<iframe/.test(c) && !/Show map/.test(c), "no map is rendered until its destination is verified")
+  assert.ok(!c.includes("wa.me/254743682700"), "WhatsApp uses the approved primary number only")
+})
+
+test("RB-04 office hours and 24/7 support are distinct claims: hours never say 24/7, the support claim carries no hours", () => {
+  const hours = reg.locations.hours.value
+  assert.equal(hours.length, 3)
+  for (const r of hours) assert.doesNotMatch(JSON.stringify(r), /24\/7|24 hours|round-the-clock/i)
+  assert.deepEqual(hours.filter((r) => r.opens).map((r) => [r.label, r.opens, r.closes]), [["Mon–Fri", "09:00", "18:00"], ["Sat", "09:00", "13:00"]])
+  assert.equal(hours.find((r) => r.label === "Sun").opens, undefined)
+  assert.match(reg.service.support247.value, /customer support/i)
+  assert.equal(reg.service.support247.status, "verified")
+})
+
+test("RB-04 public contact links are well formed and come from the registry", () => {
+  const p = reg.phones
+  for (const c of [p.primary, p.secondary, p.afterSales]) {
+    assert.match(c.value.e164, /^\+2547\d{8}$/)
+    assert.match(c.value.display, /^\+254 7\d{2} \d{3} \d{3}$/)
+    assert.equal(c.value.display.replace(/\s/g, ""), c.value.e164)
+    assert.equal(reg.telHref(c.value), `tel:${c.value.e164}`)
+  }
+  assert.equal(reg.waHref(p.primary.value), "https://wa.me/254705038679")
+  assert.equal(reg.waHref(p.secondary.value), undefined, "WhatsApp is the primary number only")
+  assert.equal(reg.waHref(p.afterSales.value), undefined)
+  assert.equal(reg.mailHref(reg.emails.general.value), "mailto:info@jolumachineries.com")
+  for (const [c, host] of [[reg.social.instagram, "www.instagram.com"], [reg.social.tiktok, "www.tiktok.com"], [reg.social.facebook, "www.facebook.com"]]) {
+    const u = new URL(c.value)
+    assert.equal(u.protocol, "https:"); assert.equal(u.hostname, host); assert.equal(c.status, "verified")
+  }
+})
+
+test("RB-04 structured data is generated only from verified claims and matches the registry exactly", async () => {
+  const sd = await bundle("src/seo/structured-data.ts", "rb04-structured-data", PROD)
+  const [org, site] = sd.siteEntities()
+  assert.equal(org["@type"], "Organization"); assert.equal(site["@type"], "WebSite")
+  assert.equal(org.name, reg.identity.displayName.value)
+  assert.equal(org.legalName, reg.identity.legalName.value)
+  assert.equal(org.telephone, reg.phones.primary.value.e164)
+  assert.equal(org.email, reg.emails.general.value)
+  assert.deepEqual(org.sameAs, [reg.social.facebook.value, reg.social.instagram.value, reg.social.tiktok.value])
+  assert.deepEqual(org.location.map((l) => l.name), reg.officeLocations.map((c) => reg.officeTitle(c.value)))
+  for (const [i, c] of reg.officeLocations.entries()) {
+    const l = org.location[i], v = c.value
+    assert.deepEqual(Object.keys(l.address).sort(), ["@type", "addressCountry", "addressLocality", ...(v.region ? ["addressRegion"] : []), "streetAddress"].sort())
+    assert.equal(l.address.streetAddress, v.address); assert.equal(l.address.addressLocality, v.locality)
+    assert.equal(l.openingHoursSpecification.length, 2)
+  }
+  const json = JSON.stringify([org, site])
+  assert.doesNotMatch(json, /24\/7|24 hours|00:00|round-the-clock|postalCode|"geo"|latitude|longitude|gmail|jolugroup|KFA|Quickfill|254743682700|254721700393/i)
+  // The WebSite entity carries no contact data.
+  assert.deepEqual(Object.keys(site).sort(), ["@context", "@type", "name", "url"])
+  // A pending claim never reaches structured data.
+  const withPending = await bundle("src/config/business.ts", "rb04-reg-pending", PROD)
+  for (const c of withPending.ALL_CLAIMS.filter((c) => c.status !== "verified")) assert.equal(withPending.forStructuredData(c), undefined, c.id)
+})
+
+test("RB-04 the internal test recipient is never in source, tests, generated output or structured data (exact value supplied at run time only)", () => {
+  // The recipient is deliberately NOT written anywhere in the repository. To check an exact value, export it for this run:
+  //   JOLU_INTERNAL_TEST_RECIPIENT='<address>' npm test
+  const secret = process.env.JOLU_INTERNAL_TEST_RECIPIENT
+  // Structural guard that needs no secret: the registry has exactly one public email and it is the enquiry address.
+  assert.deepEqual(reg.ALL_CLAIMS.filter((c) => c.status !== "unsupported" && /[A-Za-z0-9._%+-]+@[a-z0-9-]+\.[a-z.]{2,}/i.test(JSON.stringify(c.value))).map((c) => c.id), ["email.general"])
+  if (!secret) return
+  const roots = [path.join(ROOT, "src"), path.join(ROOT, "public"), path.join(ROOT, "tests"), path.join(ROOT, "dist"), path.join(ROOT, "..", "server"), path.join(ROOT, "..", "docs"), path.join(ROOT, "..", ".github")]
+  const hits = []
+  const walk = (d) => { if (!fs.existsSync(d) || /node_modules|[\\/]\.git$/.test(d)) return; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== "node_modules") walk(f) } else if (!/\.(png|jpe?g|webp|gif|ico|pdf|woff2?)$/i.test(e.name) && fs.statSync(f).size < 5e6 && fs.readFileSync(f, "utf8").toLowerCase().includes(secret.toLowerCase())) hits.push(path.relative(ROOT, f)) } }
+  for (const r of roots) walk(r)
+  assert.deepEqual(hits, [], "the internal test recipient was found in the repository or generated output")
 })

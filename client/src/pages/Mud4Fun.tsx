@@ -175,7 +175,7 @@ const Mud4Fun: React.FC = () => {
             className="flex flex-col sm:flex-row gap-4"
           >
             <Button asChild>
-              <RegistryLink href={mailHref(visible(emails.group))}>Email Us</RegistryLink>
+              <RegistryLink href={mailHref(visible(emails.general))}>Email Us</RegistryLink>
             </Button>
             <Button variant="outline" asChild>
               <Link to="/quote">Request a Quote</Link>

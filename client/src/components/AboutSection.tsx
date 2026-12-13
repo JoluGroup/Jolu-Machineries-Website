@@ -23,7 +23,7 @@ const AboutSection = () => {
     { icon: Wrench, title: "Comprehensive Service", description: visible(service.afterSales) },
     { icon: ShieldCheck, title: "Spare Parts", description: "Spare parts enquiries for the Zoomlion machinery we supply" },
     { icon: Truck, title: "Nationwide Delivery", description: visible(service.nationwideDelivery) },
-    { icon: Clock, title: "24/7 Support", description: visible(service.support247) },
+    { icon: Clock, title: "24/7 Customer Support", description: visible(service.support247) },
   ].filter((f): f is { icon: typeof Award; title: string; description: string } => Boolean(f.title && f.description));
 
 // Named customer testimonials are withheld until verified with consent (registry C12).

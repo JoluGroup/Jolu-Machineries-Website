@@ -1,19 +1,14 @@
 import { useState } from "react";
 import { Phone, MapPin, Plus, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { locations, phones, telHref, visible, waHref } from "@/config/business";
+import { phones, telHref, visible, visibleOffices, waHref } from "@/config/business";
 import RegistryLink from "@/components/RegistryLink";
 
 const WHATSAPP_URL = waHref(visible(phones.primary));
 const PHONE_TEL = telHref(visible(phones.primary));
 
-// Labels/addresses kept exactly as previously published here; the Nairobi label and the Migori address conflict with
-// the footer and are recorded in the registry (C7) for the owner to resolve.
-const branches = [
-  { claim: locations.nairobi, city: "Nairobi", label: "Main Office", address: (a: string) => `Main Office - ${a}` },
-  { claim: locations.nakuru, city: "Nakuru", label: "Regional Office & Showroom", address: (a: string) => a },
-  { claim: locations.migoriFloating, city: "Rongo", label: "Branch Office", address: (a: string) => a },
-].flatMap((b) => { const loc = visible(b.claim); return loc ? [{ city: b.city, label: b.label, address: b.address(loc.address) }] : []; });
+// Offices come from the claims registry (verified owner-approved values), the same list the footer and contact section use.
+const branches = visibleOffices().map((l) => ({ city: l.name, label: l.label, address: l.address }));
 
 const FloatingContact = () => {
   const [expanded, setExpanded] = useState(false);
