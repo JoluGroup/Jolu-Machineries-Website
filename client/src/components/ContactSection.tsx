@@ -87,18 +87,6 @@ const ContactSection = () => {
                         {info.details.map((d, i) => (
                           <li key={i}>{d}</li>
                         ))}
-                {visible(service.support247) && (
-                  <Card className="product-card">
-                    <CardContent className="p-6">
-                      <div className="flex items-center space-x-3 mb-2">
-                        <MessageCircle size={18} />
-                        <CardTitle className="text-xl">24/7 Customer Support</CardTitle>
-                      </div>
-                      <p className="text-muted-foreground">{visible(service.support247)}</p>
-                      <p className="mt-2 text-xs text-muted-foreground">Customer support availability. Office and showroom hours are listed under Office Hours.</p>
-                    </CardContent>
-                  </Card>
-                )}
                       </ul>
                       <div className="mt-4 flex gap-2">
                         {info.title === "Phone" && (
@@ -143,6 +131,18 @@ const ContactSection = () => {
                     </CardContent>
                   </Card>
                 ))}
+                {visible(service.support247) && (
+                  <Card className="product-card">
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <MessageCircle size={18} />
+                        <CardTitle className="text-xl">24/7 Customer Support</CardTitle>
+                      </div>
+                      <p className="text-muted-foreground">{visible(service.support247)}</p>
+                      <p className="mt-2 text-xs text-muted-foreground">Customer support availability. Office and showroom hours are listed under Office Hours.</p>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
 
               {/* Right: Form */}
