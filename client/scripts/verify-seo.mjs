@@ -148,7 +148,7 @@ if (!/404/.test(text(bodyOf(nf)))) fail("404.html does not render the not-found 
 
 // Frontend-only release (VITE_FRONTEND_ONLY in client/.env.production): no enquiry form may be prerendered, and no success
 // wording may appear, because no request can be sent.
-if (/^VITE_FRONTEND_ONLY=true$/m.test(fs.existsSync(".env.production") ? fs.readFileSync(".env.production", "utf8") : "")) {
+if (/^VITE_FRONTEND_ONLY=true$/m.test(fs.existsSync(path.join(ROOT, ".env.production")) ? fs.readFileSync(path.join(ROOT, ".env.production"), "utf8") : "")) {
   for (const f of walk(out)) if (f.endsWith(".html")) {
     const t = fs.readFileSync(f, "utf8")
     if (/<form[\s>]/.test(t)) fail(`${path.relative(out, f)}: enquiry form prerendered in frontend-only mode`)

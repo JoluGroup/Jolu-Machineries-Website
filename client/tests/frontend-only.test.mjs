@@ -87,6 +87,15 @@ test("frontend-only: the direct-enquiry panel carries the product context into W
   assert.ok(!html.includes("wa.me/254743682700"), "WhatsApp uses the primary number only")
 })
 
+test("frontend-only: special characters in the product name are encoded, and the title level follows the host page", async () => {
+  const { default: D } = await bundle("src/components/DirectEnquiry.tsx", "fo-direct2", FO)
+  const html = render(D, { purpose: "request a quote", product: 'A&B +Plough "X"', idPrefix: "t2", headingLevel: 3 })
+  const wa = html.match(/href="(https:\/\/wa\.me\/254705038679\?text=[^"]+)"/)[1].replaceAll("&amp;", "&")
+  assert.equal(new URL(wa).searchParams.get("text").includes('A&B +Plough "X"'), true)
+  assert.match(html, /<h3 id="t2-direct-heading"/)
+  assert.doesNotMatch(render(D, { purpose: "x", idPrefix: "t3" }), /<h3/)
+})
+
 test("flag off: the forms are still offered (the automated path is preserved for backend activation)", async () => {
   for (const entry of ["src/pages/GetQuote.tsx", "src/pages/ScheduleVisit.tsx", "src/components/ContactSection.tsx"]) {
     const { default: C } = await bundle(entry, `live-${path.basename(entry)}`, LIVE)

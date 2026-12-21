@@ -9,6 +9,8 @@ type DirectEnquiryProps = {
   product?: string | null;
   heading?: string;
   idPrefix: string;
+  /** Heading level of the panel title (default 2; use 3 where the host already has an h2). */
+  headingLevel?: 2 | 3;
 };
 
 /**
@@ -16,7 +18,7 @@ type DirectEnquiryProps = {
  * Every number and address comes from the claims registry; nothing is submitted, stored or acknowledged here, so the page
  * never claims a request was "sent".
  */
-const DirectEnquiry = ({ purpose, product, heading = "Contact us directly", idPrefix }: DirectEnquiryProps) => {
+const DirectEnquiry = ({ purpose, product, heading = "Contact us directly", idPrefix, headingLevel = 2 }: DirectEnquiryProps) => {
   const primary = visible(phones.primary);
   const secondary = visible(phones.secondary);
   const afterSales = visible(phones.afterSales);
@@ -28,12 +30,16 @@ const DirectEnquiry = ({ purpose, product, heading = "Contact us directly", idPr
   const mailWithBody = mail ? `${mail}&body=${encodeURIComponent(message)}` : undefined;
   const headingId = `${idPrefix}-direct-heading`;
 
+  // Nothing to offer (every channel withheld by the claims registry): render nothing rather than a panel with no links.
+  if (!wa && !(primary && telHref(primary)) && !mailWithBody) return null;
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+
   return (
     <section aria-labelledby={headingId} className="grid gap-4 text-left" data-testid="direct-enquiry">
-      <h2 id={headingId} className="text-2xl font-semibold">{heading}</h2>
+      <Heading id={headingId} className="text-2xl font-semibold">{heading}</Heading>
       <p className="text-muted-foreground">
         Online submission is not available yet. Please reach our team by WhatsApp, telephone or email
-        {product ? <> and mention <strong>{product}</strong></> : null}. We will respond with a tailored quote.
+        {product ? <> and mention <strong>{product}</strong></> : null}. Our team will advise you.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {wa && (

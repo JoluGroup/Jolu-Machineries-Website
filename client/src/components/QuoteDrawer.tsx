@@ -130,7 +130,7 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
         )}
 
         {FRONTEND_ONLY ? (
-          <DirectEnquiry purpose="request a quote" product={product?.name ?? null} idPrefix="drawer" />
+          <DirectEnquiry purpose="request a quote" product={product?.name ?? null} idPrefix="drawer" headingLevel={3} />
         ) : (
         <form onSubmit={handleSubmit} className="mt-4 grid gap-3 text-left" aria-busy={isSubmitting}>
           <div className="grid sm:grid-cols-2 gap-3">
