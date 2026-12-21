@@ -57,7 +57,7 @@ else {
 // Distinctive strings of pending/withheld registry claims (C6, C9-C12, C13, C19). Owner-verified contact details (C1-C5, C7, C8)
 // are intentionally NOT listed: they must appear in production (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01). C16 product specifications and the C1 group
 // name in event text are owner decisions recorded in the M2-INTEG-02 report and are deliberately not listed here.
-const PENDING_IN_PRODUCTION = ["Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "Tractors Sold", "Happy Customers", "within 24 hours", "feature on KTN", "KTN feature", "Richard Nyango", "Faith Cherotich", "Key Client Testimonial", "jolumachineries@gmail.com", "info@jolugroup.com", "Years Experience", "Equity Bank Representative", "Britam Insurance Representative", "24/7 Support"]
+const PENDING_IN_PRODUCTION = ["Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "within 24 hours", "feature on KTN", "KTN feature", "Richard Nyango", "Faith Cherotich", "Key Client Testimonial", "jolumachineries@gmail.com", "info@jolugroup.com", "Equity Bank Representative", "Britam Insurance Representative", "24/7 Support"]
 const REQUIRED_ON_HOME = ["\"telephone\":\"+254705038679\"", "\"email\":\"info@jolumachineries.com\"", "Jolu Agricultural \u0026 Construction Machineries", "instagram.com/jolu_machineries", "tiktok.com/@jolumachineries", "facebook.com/jolumachineries", "West Road", "Near KENGAS"]
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "seo-prod-"))
 const { routes } = await prerender({ outDir: out, envOverride: "production" })

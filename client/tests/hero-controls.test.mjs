@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const hero = fs.readFileSync(path.join(ROOT, "src/components/Hero.tsx"), "utf8")
 
 test("homepage statistics are the owner-supplied figures (500 / 5 / 480), labels unchanged, sourced from the claims registry", () => {
-  // M2-CLAIMS-01 moved the figures into src/config/business.ts (claim C10, pending owner verification).
+  // M2-CLAIMS-01 moved the figures into src/config/business.ts (claim C10, owner-verified 2026-12-22).
   const registry = fs.readFileSync(path.join(ROOT, "src/config/business.ts"), "utf8")
   const stats = [...registry.matchAll(/\{\s*target:\s*(\d+),\s*label:\s*"([^"]+)"/g)].map((m) => [m[2], Number(m[1])])
   assert.deepEqual(stats, [["Tractors Sold", 500], ["Years Experience", 5], ["Happy Customers", 480]])

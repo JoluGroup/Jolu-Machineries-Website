@@ -116,7 +116,7 @@ export const manufacturer = {
 } as const
 
 export const stats = {
-  homepage: claim<readonly Stat[]>({ id: "stats.homepage", ownerItem: "C10", status: "pending", value: [{ target: 500, label: "Tractors Sold" }, { target: 5, label: "Years Experience" }, { target: 480, label: "Happy Customers" }], source: "Hero.tsx:31-33 (owner-supplied in PR #15, never factually confirmed)" }),
+  homepage: claim<readonly Stat[]>({ id: "stats.homepage", ownerItem: "C10", status: "verified", value: [{ target: 500, label: "Tractors Sold" }, { target: 5, label: "Years Experience" }, { target: 480, label: "Happy Customers" }], source: "Owner confirmation 2026-12-22 (chat): the three homepage figures are true", note: "Covers the hero counters only. The separate \"5+ Years\" wording (C11) is not covered and stays pending." }),
   experience: claim({ id: "stats.experience", ownerItem: "C11", status: "pending", value: "5+ Years", source: "AboutSection:20/102, Footer:111" }),
 } as const
 

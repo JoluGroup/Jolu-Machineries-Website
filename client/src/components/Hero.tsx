@@ -283,19 +283,19 @@ const Hero = () => {
             ref={statsRef}
             data-reveal=""
             className={cn(
-              "grid grid-cols-1 md:grid-cols-3 gap-6 bg-black/40 backdrop-blur-md rounded-2xl p-6 border border-primary-glow/25 transition-all duration-300 ease-out",
+              "grid grid-cols-3 gap-2 sm:gap-6 bg-black/40 backdrop-blur-md rounded-2xl p-3 sm:p-6 border border-primary-glow/25 transition-all duration-300 ease-out",
               statsInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-[15px]"
             )}
           >
             {heroStats.map((stat, index) => (
               <div key={index} className="text-center text-white">
-                <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/20 rounded-full mb-3">
-                  <stat.icon size={24} className="text-primary-glow" />
+                <div className="inline-flex items-center justify-center w-9 h-9 sm:w-12 sm:h-12 bg-primary/20 rounded-full mb-2 sm:mb-3">
+                  <stat.icon size={20} className="text-primary-glow" />
                 </div>
                 <div className="text-2xl md:text-3xl font-bold mb-1">
                   <CountUp target={stat.target} start={statsInView} />
                 </div>
-                <div className="text-white/80 text-sm">{stat.label}</div>
+                <div className="text-white/80 text-xs sm:text-sm leading-tight">{stat.label}</div>
               </div>
             ))}
           </div>

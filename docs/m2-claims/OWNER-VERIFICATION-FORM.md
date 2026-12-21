@@ -91,7 +91,7 @@ testimonials, genuine-parts wording, stock, warranty, prices, newsletter offers.
 | Item | Exact current value(s) | Decision |
 |---|---|---|
 | Zoomlion relationship (C9) | Withheld. Neutral wording in use: "Zoomlion tractors, harvesters and farm implements for Kenyan farmers." Supply the contract-supported wording (for example authorised dealer / distributor, with territory). | |
-| Homepage statistics (C10) | 500 Tractors Sold; 5 Years Experience; 480 Happy Customers | Confirm with evidence / remove |
+| Homepage statistics (C10) | 500 Tractors Sold; 5 Years Experience; 480 Happy Customers | Owner confirmed true 2026-12-22 (chat). Verified. |
 | Experience (C11) | "5+ Years" | |
 | Expert Team (C13) | "Certified technicians and agricultural specialists at your service" (card shown only when verified) | Evidence of certification |
 | After-sales (C13) | "Complete after-sales support including maintenance and repairs" | |
