@@ -158,7 +158,7 @@ const Team = () => {
             effective management, and a dedicated operations team working
             together to deliver excellence.
           </p>
-          <div className="absolute top-1 transform -translate-y-1 w-full flex justify-between mt-6">
+          <div className="absolute top-1 transform -translate-y-1 w-full hidden sm:flex justify-between mt-6">
             <div className="w-1/5 h-1 bg-green-700" />
             <div className="w-1/5 h-1 bg-green-700" />
           </div>

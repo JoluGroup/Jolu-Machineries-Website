@@ -69,7 +69,7 @@ for (const [entry, label] of [["src/pages/GetQuote.tsx", "quote page"], ["src/pa
     assert.doesNotMatch(html, /<form/i, "no submission form")
     assert.doesNotMatch(html, /<input|<textarea|type="submit"/i)
     assert.doesNotMatch(html, /Quote request sent|Message sent|Thank you|has been received|We have received/i, "no success claim")
-    assert.match(html, /Online submission is not available yet/)
+    assert.match(html, /Message or call (our team|us)/)
     assert.match(html, /href="https:\/\/wa\.me\/254705038679\?text=/)
     assert.match(html, /href="tel:\+254705038679"/)
     assert.match(html, /href="mailto:info@jolumachineries\.com\?subject=/)
@@ -93,7 +93,7 @@ test("frontend-only: special characters in the product name are encoded, and the
   const wa = html.match(/href="(https:\/\/wa\.me\/254705038679\?text=[^"]+)"/)[1].replaceAll("&amp;", "&")
   assert.equal(new URL(wa).searchParams.get("text").includes('A&B +Plough "X"'), true)
   assert.match(html, /<h3 id="t2-direct-heading"/)
-  assert.doesNotMatch(render(D, { purpose: "x", idPrefix: "t3" }), /<h3/)
+  assert.match(render(D, { purpose: "x", idPrefix: "t3" }), /<h2 id="t3-direct-heading"/)
 })
 
 test("flag off: the forms are still offered (the automated path is preserved for backend activation)", async () => {
@@ -113,4 +113,21 @@ test("no other module calls the backend directly (every request goes through lib
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); e.isDirectory() ? walk(f) : /\.(tsx?)$/.test(e.name) && f.endsWith(path.join("lib", "api.ts")) === false && /\bfetch\(|XMLHttpRequest|sendBeacon|onrender\.com/.test(fs.readFileSync(f, "utf8")) && offenders.push(path.relative(ROOT, f)) } }
   walk(path.join(ROOT, "src"))
   assert.deepEqual(offenders, [])
+})
+
+test("production hero renders no statistics container while the figures are unconfirmed, and keeps its actions", async () => {
+  const { default: H } = await bundle("src/components/Hero.tsx", "fo-hero", FO)
+  const html = render(H)
+  assert.doesNotMatch(html, /Tractors Sold|Years Experience|Happy Customers/)
+  assert.doesNotMatch(html, /backdrop-blur-md rounded-2xl p-6 border border-primary-glow\/25/, "no empty stats frame")
+  assert.match(html, /Browse Machinery Fleet/)
+  assert.match(html, /href="https:\/\/wa\.me\/254705038679/)
+})
+
+test("the enquiry panel offers machine categories only and promises no response time or backend status", async () => {
+  const { default: D } = await bundle("src/components/DirectEnquiry.tsx", "fo-direct3", FO)
+  const html = render(D, { purpose: "request a quote", idPrefix: "t4" })
+  assert.doesNotMatch(html, /not available|unavailable|offline|within \d+ hours|guarantee|backend/i)
+  assert.match(html, /Verified|Nairobi — Head Office/)
+  assert.match(html, /Mon–Fri: 9:00 AM – 6:00 PM/)
 })

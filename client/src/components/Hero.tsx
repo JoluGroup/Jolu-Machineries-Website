@@ -278,6 +278,7 @@ const Hero = () => {
           </Reveal>
 
           {/* Stats Section — count-up on scroll into view */}
+          {heroStats.length > 0 && (
           <div
             ref={statsRef}
             data-reveal=""
@@ -298,10 +299,11 @@ const Hero = () => {
               </div>
             ))}
           </div>
+          )}
         </div>
 
         {/* Carousel controls: in normal flow below the stats so they never overlap content */}
-        <div className="mt-8 flex items-center justify-center gap-3" role="group" aria-label="Slide controls">
+        <div className="mt-8 flex items-center justify-start md:justify-center gap-3" role="group" aria-label="Slide controls">
           <button
             onClick={prevSlide}
             aria-label="Previous slide"
