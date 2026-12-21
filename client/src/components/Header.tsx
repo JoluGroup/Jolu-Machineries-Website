@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import QuoteDrawer from "@/components/QuoteDrawer";
 import { cn } from "@/lib/utils";
 
-const headerPhones = [visible(phones.primary)?.display, visible(phones.secondary)?.display].filter(Boolean).join(" | ");
+const headerPhones = [visible(phones.primary)?.display, visible(phones.secondary)?.display].filter((n): n is string => Boolean(n));
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -88,10 +88,10 @@ const Header = () => {
       <div className="bg-primary text-primary-foreground text-xs py-2">
         <div className="container mx-auto px-4 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            {headerPhones && (
+            {headerPhones.length > 0 && (
               <div className="flex items-center space-x-2">
                 <Phone size={14} />
-                <span>{headerPhones}</span>
+                <span>{headerPhones.map((n, i) => (<span key={n}>{i > 0 ? " | " : ""}<span className="whitespace-nowrap">{n}</span></span>))}</span>
               </div>
             )}
             {visible(emails.general) && (

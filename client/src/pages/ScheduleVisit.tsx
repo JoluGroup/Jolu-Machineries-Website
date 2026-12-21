@@ -66,7 +66,7 @@ export default function ScheduleVisit() {
     <>
       <Header />
       <main id="main-content" tabIndex={-1} className="min-h-screen bg-white dark:bg-zinc-900 py-16 px-4">
-        <div className="max-w-3xl mx-auto">
+        <div className={FRONTEND_ONLY ? "max-w-6xl mx-auto" : "max-w-3xl mx-auto"}>
           <h1 className="text-5xl font-bold text-center text-primary mb-4">
             Schedule a Visit
           </h1>
@@ -75,7 +75,7 @@ export default function ScheduleVisit() {
           </p>
 
           {FRONTEND_ONLY ? (
-            <DirectEnquiry purpose="arrange a visit or demonstration" product={null} idPrefix="schedule" />
+            <DirectEnquiry purpose="arrange a visit or demonstration" product={null} idPrefix="schedule" heading="Arrange your visit" />
           ) : (
           <form
             className="space-y-6 bg-zinc-100 dark:bg-zinc-800 p-6 rounded-2xl shadow-xl border border-zinc-200 dark:border-zinc-700"

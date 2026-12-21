@@ -155,7 +155,7 @@ const ContactSection = () => {
                   </CardHeader>
                   <CardContent>
                     {FRONTEND_ONLY ? (
-                      <DirectEnquiry purpose="make an enquiry" product={null} idPrefix="contact" heading="Reach us directly" headingLevel={3} />
+                      <DirectEnquiry purpose="make an enquiry" product={null} idPrefix="contact" heading="Reach us directly" headingLevel={3} variant="compact" />
                     ) : (
                     <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isSubmitting}>
                       <div className="grid md:grid-cols-2 gap-4">

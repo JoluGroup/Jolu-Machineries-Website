@@ -157,7 +157,7 @@ test("<SparePartsSection> shows 'Ask for availability' instead of hard-coded sto
 test("<FloatingContact> and <Header> keep their previously published values via the registry", async () => {
   const { default: Header } = await bundle("src/components/Header.tsx", "claims-header")
   const h = render(Header)
-  assert.ok(h.includes("+254 705 038 679 | +254 743 682 700"), "header phone line in international format")
+  assert.ok(h.replace(/<[^>]+>/g, "").includes("+254 705 038 679 | +254 743 682 700"), "header phone line in international format")
   assert.ok(h.includes("info@jolumachineries.com"))
   const src = fs.readFileSync(path.join(ROOT, "src/components/FloatingContact.tsx"), "utf8")
   assert.match(src, /visibleOffices\(\)/, "floating contact lists the registry offices")
