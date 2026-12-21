@@ -1,6 +1,7 @@
+import ResponsiveImage from "@/components/ResponsiveImage";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Filter, Grid, List, Search, Star, ArrowRight, X, Check, Scale } from "lucide-react";
+import { Filter, Grid, List, Search, ArrowRight, X, Check, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,32 +15,34 @@ import {
 } from "@/components/ui/sheet";
 import { Link } from "react-router-dom";
 import QuoteDrawer from "@/components/QuoteDrawer";
+import { gateCardSpecs } from "@/data/spec-verification";
+import { products as catalogueProducts } from "@/data/products";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { FILTER_CATEGORY_EVENT } from "@/components/CategoryJump";
-import tractor1 from "@/assets/tractor-1.png";
-import harvester1 from "@/assets/harvester-1.png";
-import harvester2 from "@/assets/harvester-2.png";
-import harvester3 from "@/assets/harvester-3.png";
-import harvester4 from "@/assets/harvester-4.png";
-import harvester5 from "@/assets/harvester-5.png";
+const tractor1 = "@/assets/tractor-1.png";
+const harvester1 = "@/assets/harvester-1.png";
+const harvester2 = "@/assets/harvester-2.png";
+const harvester3 = "@/assets/harvester-3.png";
+const harvester4 = "@/assets/harvester-4.png";
+const harvester5 = "@/assets/harvester-5.png";
 
 
-import twodiskplough from "@/assets/twodiskplough.png";
-import diskHarrow18 from "@/assets/diskHarrow18.jpeg";
-import threeDiskPlough from "@/assets/threeDiskPlough.webp";
-import waterBowser from "@/assets/waterBowser.jpg";
+const twodiskplough = "@/assets/twodiskplough.png";
+const diskHarrow18 = "@/assets/diskHarrow18.jpeg";
+const threeDiskPlough = "@/assets/threeDiskPlough.webp";
+const waterBowser = "@/assets/waterBowser.jpg";
 
 
 
-import tractor2 from "@/assets/tractor-2.png";
-import tractor3 from "@/assets/tractor-3.png";
-import tractor4 from "@/assets/tractor-4.png";
-import tractor5 from "@/assets/tractor-5.png";
-import tractor6 from "@/assets/tractor-6.png";
-import tractor7 from "@/assets/tractor-7.png";
-import tractor8 from "@/assets/tractor-8.png";
-import tractor9 from "@/assets/tractor-9.png";
+const tractor2 = "@/assets/tractor-2.png";
+const tractor3 = "@/assets/tractor-3.png";
+const tractor4 = "@/assets/tractor-4.png";
+const tractor5 = "@/assets/tractor-5.png";
+const tractor6 = "@/assets/tractor-6.png";
+const tractor7 = "@/assets/tractor-7.png";
+const tractor8 = "@/assets/tractor-8.png";
+const tractor9 = "@/assets/tractor-9.png";
 
 
 
@@ -66,8 +69,6 @@ type CompareProduct = {
   name: string;
   category: string;
   image: string;
-  rating: number;
-  reviews: number;
   features: string[];
   horsepower?: string;
   capacity?: string;
@@ -128,7 +129,7 @@ const ProductsSection = () => {
     { id: 'implements', name: 'Implements', count: 4 },
   ];
 
-  const products = [
+  const cardProducts = [
     {
       id: 1,
       slug: "zoomlion-rc904-1104",
@@ -136,8 +137,6 @@ const ProductsSection = () => {
       category: "tractors",
       image: tractor6,
       horsepower: "90–110 HP",
-      rating: 4.6,
-      reviews: 8,
       features: [
         "16F+8R Gearbox for Versatile Speed Control",
         "Turbocharged Inter-cooling Engine with High Efficiency",
@@ -154,8 +153,6 @@ const ProductsSection = () => {
       category: "harvesters",
       image: harvester1,
       horsepower: "120 HP",
-      rating: 4.9,
-      reviews: 18,
       features: ["Weight 4080kg", "Cutting Width 2360mm", "Hydrostatic Drive"],
       badge: "Premium"
     },
@@ -167,8 +164,6 @@ const ProductsSection = () => {
   category: "implements",
   image: threeDiskPlough,
   horsepower: "70–90 HP",
-  rating: 4.8,
-  reviews: 20,
   features: [
     "Heavy-duty frame for durability",
     "Three sharp discs for effective soil cutting",
@@ -185,8 +180,6 @@ const ProductsSection = () => {
   category: "tractors",
   image: tractor5,
   horsepower: "50–70 HP",
-  rating: 4.7,
-  reviews: 11,
   features: [
     "12F+12R Shuttle Shift for Smooth Operation",
     "Reliable National II Engine with High Torque",
@@ -204,8 +197,6 @@ const ProductsSection = () => {
   category: "implements",
   image: diskHarrow18,
   horsepower: "Compatible with 80–120 HP",
-  rating: 4.8,
-  reviews: 27,
   features: [
     "Heavy-duty 18-disk configuration for efficient soil breaking",
     "Designed for deep tillage and seedbed preparation",
@@ -225,8 +216,6 @@ const ProductsSection = () => {
   category: "tractors",
   image: tractor7,
   horsepower: "130–160 HP",
-  rating: 4.9,
-  reviews: 7,
   features: [
     "16F+8R Gearbox with Creeper for Precision Tasks",
     "Powerful Turbocharged Engine for Heavy-Duty Work",
@@ -246,15 +235,12 @@ const ProductsSection = () => {
   category: "implements",
   image: twodiskplough,
   horsepower: "Compatible with 60 HP and Below Tractors",
-  rating: 4.8,
-  reviews: 45,
   features: [
     "2 heavy-duty heat-treated steel discs",
     "Working depth up to 25 cm",
     "Durable frame for tough soils",
     "Easy tractor attachment"
-  ],
-  badge: "Best Seller"
+  ]
 },
 
 
@@ -265,8 +251,6 @@ const ProductsSection = () => {
   category: "tractors",
   image: tractor4,
   horsepower: "50 HP",
-  rating: 4.8,
-  reviews: 9,
   features: [
     "8F+8R Shuttle Shift Transmission",
     "Strong Lifting Power for Efficient Soil Entry",
@@ -283,8 +267,6 @@ const ProductsSection = () => {
   category: "harvesters",
   image: harvester3,
   horsepower: "105 HP",
-  rating: 4.8,
-  reviews: 15,
   features: [
     "105hp engine with upgraded threshing system",
     "6.0 kg/s feeding capacity for efficient harvesting",
@@ -307,15 +289,12 @@ const ProductsSection = () => {
   category: "tractors",
   image: tractor2,
   horsepower: "230 HP",
-  rating: 4.9,
-  reviews: 15,
   features: [
     "4WD",
     "Smart Operation System",
     "Air Conditioning",
     "40F+40R Power Shift Transmission"
-  ],
-  badge: "New Arrival"
+  ]
 },
 
 {
@@ -325,10 +304,7 @@ const ProductsSection = () => {
       category: "tractors",
       image: tractor1,
       horsepower: "90-110 HP",
-      rating: 4.8,
-      reviews: 24,
-      features: ["4WD", "Power Steering", "Air Conditioning", "16F+8R Transmission"],
-      badge: "Best Seller"
+      features: ["4WD", "Power Steering", "Air Conditioning", "16F+8R Transmission"]
 },
 
 
@@ -339,8 +315,6 @@ const ProductsSection = () => {
   category: "implements",
   image: waterBowser,
   capacity: "2000–5000 Litres",
-  rating: 4.8,
-  reviews: 15,
   features: [
     "Durable steel tank construction for long service life",
     "Capacity range from 2000L to 5000L for various needs",
@@ -366,8 +340,6 @@ const ProductsSection = () => {
   category: "harvesters",
   image: harvester4,
   horsepower: "120 HP",
-  rating: 4.9,
-  reviews: 22,
   features: [
     "120hp turbocharged Xinchai engine for high fuel efficiency",
     "Large 1800L grain tank and 220L fuel tank for extended operation",
@@ -393,8 +365,6 @@ const ProductsSection = () => {
   category: "tractors",
   image: tractor3,
   horsepower: "200 HP",
-  rating: 4.9,
-  reviews: 12,
   features: [
     "48F+24R Power Shift Gears",
     "High-pressure Turbocharged Engine",
@@ -412,8 +382,6 @@ const ProductsSection = () => {
   category: "tractors",
   image: tractor8,
   horsepower: "180–200 HP",
-  rating: 4.8,
-  reviews: 9,
   features: [
     "16F+16R Gearbox with Dual Joysticks for Versatile Operation",
     "Bosch Electronically Controlled Injection for Fuel Efficiency",
@@ -430,8 +398,6 @@ const ProductsSection = () => {
   category: "harvesters",
   image: harvester5,
   horsepower: "190 HP",
-  rating: 4.8,
-  reviews: 17,
   features: [
     "190hp Yuchai high-pressure common rail engine with large torque reserve",
     "Hydrostatic drive system for smooth and flexible movement",
@@ -455,8 +421,6 @@ const ProductsSection = () => {
   category: "tractors",
   image: tractor9,
   horsepower: "350 HP",
-  rating: 4.9,
-  reviews: 11,
   features: [
     "350hp hybrid power with dual-motor power coupling for heavy-load performance",
     "CVT with AMT gearbox for seamless 0–40 km/h stepless speed changes",
@@ -480,8 +444,6 @@ const ProductsSection = () => {
   category: "harvesters",
   image: harvester2,
   horsepower: "300 HP",
-  rating: 4.9,
-  reviews: 18,
   features: [
     "300hp National III Yuchai engine with Bosch fuel system",
     "Light-load modes: 240hp and 185hp for fuel efficiency",
@@ -501,6 +463,8 @@ const ProductsSection = () => {
 
     // Add more products here as needed
   ];
+  // M2-PRODUCT-VERIFY-01: production cards show only numbers backed by a manufacturer-verified specification.
+  const products = gateCardSpecs(cardProducts, catalogueProducts);
 
   const filteredProducts = products.filter(product => {
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
@@ -556,8 +520,8 @@ const ProductsSection = () => {
             ))}
           </div>
 
-          <div className="flex gap-4 ml-auto">
-            <div className="relative">
+          <div className="flex w-full justify-end gap-4 lg:w-auto lg:ml-auto">
+            <div className="relative min-w-0 flex-1 sm:flex-none">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={20} />
               <Input
                 placeholder="Search products..."
@@ -566,7 +530,7 @@ const ProductsSection = () => {
                   setSearchTerm(e.target.value);
                   setVisibleCount(6); // Reset on search
                 }}
-                className="pl-10 w-64"
+                className="pl-10 w-full sm:w-64"
               />
             </div>
             <div className="flex border border-border rounded-lg overflow-hidden">
@@ -629,7 +593,7 @@ const ProductsSection = () => {
                   );
                 })()}
                 <div className="relative overflow-hidden rounded-t-xl">
-                  <img
+                  <ResponsiveImage sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     src={product.image}
                     alt={product.name}
                     className="w-full h-48 object-contain transition-transform duration-500 group-hover:scale-110"
@@ -671,14 +635,6 @@ const ProductsSection = () => {
               </CardHeader>
 
               <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="flex items-center gap-1">
-                    <Star className="text-yellow-400 fill-current" size={16} />
-                    <span className="text-sm font-medium">{product.rating}</span>
-                  </div>
-                  <span className="text-sm text-muted-foreground">({product.reviews} reviews)</span>
-                </div>
-
                 <CardTitle className="text-xl mb-2 group-hover:text-primary transition-colors">
                   {product.name}
                 </CardTitle>
@@ -807,7 +763,7 @@ const ProductsSection = () => {
                   </button>
 
                   <div className="mb-3 flex h-32 items-center justify-center rounded-lg bg-muted/40">
-                    <img
+                    <ResponsiveImage sizes="240px"
                       src={p.image}
                       alt={p.name}
                       className="h-full w-full object-contain p-2"
@@ -838,13 +794,6 @@ const ProductsSection = () => {
                         </dd>
                       </div>
                     )}
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted-foreground">Rating</dt>
-                      <dd className="flex items-center gap-1 font-medium text-foreground">
-                        <Star className="fill-current text-yellow-400" size={14} />
-                        {p.rating}
-                      </dd>
-                    </div>
                   </dl>
 
                   <div className="mb-4 flex-1">

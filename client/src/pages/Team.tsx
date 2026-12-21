@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import ResponsiveImage from "@/components/ResponsiveImage";
+import React, { useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { X } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 
 /* =========================
@@ -85,13 +86,23 @@ const teamMembers = [
    ========================= */
 const TeamCard = ({ member, setSelectedMember }) => (
   <motion.div
+    role="button"
+    tabIndex={0}
+    aria-label={`View profile: ${member.name}`}
+    aria-haspopup="dialog"
     onClick={() => setSelectedMember(member)}
+    onKeyDown={(e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setSelectedMember(member);
+      }
+    }}
     whileHover={{ scale: 1.05 }}
     transition={{ duration: 0.3 }}
     className="cursor-pointer bg-white dark:bg-zinc-800 rounded-xl shadow-md overflow-hidden w-full max-w-xs"
   >
     <div className="w-full h-36 sm:h-40 bg-gray-100 dark:bg-zinc-900 flex items-center justify-center overflow-hidden">
-      <img
+      <ResponsiveImage sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
         src={member.image}
         alt={member.name}
         className="w-full h-full object-contain p-2"
@@ -119,10 +130,12 @@ const TeamCard = ({ member, setSelectedMember }) => (
    ========================= */
 const Team = () => {
   const [selectedMember, setSelectedMember] = useState(null);
-
-  useEffect(() => {
-    document.body.style.overflow = selectedMember ? "hidden" : "auto";
-  }, [selectedMember]);
+  // Team opens the dialog from a card (no DialogTrigger), so Radix has no trigger to refocus: remember the opener ourselves.
+  const openerRef = useRef<HTMLElement | null>(null);
+  const openMember = (member) => {
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSelectedMember(member);
+  };
 
   const grouped = {
     executives: teamMembers.filter((m) => m.tier === "executives"),
@@ -134,7 +147,7 @@ const Team = () => {
     <div className="flex flex-col min-h-screen bg-white dark:bg-zinc-900 text-gray-900 dark:text-white transition-colors">
       <Header />
 
-      <main className="flex-grow py-12 px-4 sm:px-6 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="flex-grow py-12 px-4 sm:px-6 lg:px-8">
         {/* Page Intro */}
         <div className="relative mb-12 max-w-5xl mx-auto">
           <h1 className="text-3xl sm:text-4xl font-bold text-center mb-4">
@@ -159,7 +172,7 @@ const Team = () => {
             </h2>
             <div className="flex justify-center flex-wrap gap-6 sm:gap-8">
               {grouped.executives.map((m, i) => (
-                <TeamCard key={i} member={m} setSelectedMember={setSelectedMember} />
+                <TeamCard key={i} member={m} setSelectedMember={openMember} />
               ))}
             </div>
           </section>
@@ -171,7 +184,7 @@ const Team = () => {
             </h2>
             <div className="flex justify-center flex-wrap gap-6 sm:gap-8">
               {grouped.management.map((m, i) => (
-                <TeamCard key={i} member={m} setSelectedMember={setSelectedMember} />
+                <TeamCard key={i} member={m} setSelectedMember={openMember} />
               ))}
             </div>
           </section>
@@ -183,35 +196,31 @@ const Team = () => {
             </h2>
             <div className="flex justify-center flex-wrap gap-6 sm:gap-8">
               {grouped.operations.map((m, i) => (
-                <TeamCard key={i} member={m} setSelectedMember={setSelectedMember} />
+                <TeamCard key={i} member={m} setSelectedMember={openMember} />
               ))}
             </div>
           </section>
         </div>
 
-        {/* Modal */}
-        {selectedMember && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 px-2 sm:px-4 overflow-y-auto">
-            <div className="bg-white dark:bg-zinc-800 rounded-xl shadow-xl w-full max-w-xl sm:max-w-2xl max-h-screen overflow-y-auto p-4 sm:p-6 relative">
-              <button
-                className="absolute top-3 right-3 text-gray-500 dark:text-gray-300 hover:text-red-600"
-                onClick={() => setSelectedMember(null)}
-              >
-                <X className="w-6 h-6" />
-              </button>
-
+        {/* Modal: Radix Dialog supplies role="dialog", aria-modal, Escape, focus trap and a named close button; focus is returned to the opening card via onCloseAutoFocus (Radix only restores to a DialogTrigger). */}
+        <Dialog open={Boolean(selectedMember)} onOpenChange={(open) => { if (!open) setSelectedMember(null); }}>
+          {selectedMember && (
+            <DialogContent
+              onCloseAutoFocus={(e) => { e.preventDefault(); openerRef.current?.focus(); }}
+              className="max-w-xl sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-zinc-800 rounded-xl p-4 sm:p-6">
+              <DialogDescription className="sr-only">Team member profile</DialogDescription>
               <div className="flex flex-col md:flex-row gap-4 sm:gap-6 items-center">
                 <div className="w-full md:w-[40%] h-48 sm:h-60 bg-gray-100 dark:bg-zinc-700 rounded-lg overflow-hidden flex items-center justify-center">
-                  <img
+                  <ResponsiveImage sizes="(min-width: 768px) 400px, 90vw"
                     src={selectedMember.image}
                     alt={selectedMember.name}
                     className="w-full h-full object-contain"
                   />
                 </div>
                 <div className="w-full md:w-[60%]">
-                  <h2 className="text-xl sm:text-2xl font-bold">
+                  <DialogTitle className="text-xl sm:text-2xl font-bold text-left">
                     {selectedMember.name}
-                  </h2>
+                  </DialogTitle>
                   <p className="text-sm sm:text-base text-gray-500 dark:text-gray-300 mb-3">
                     {selectedMember.title}
                     {selectedMember.roles && (
@@ -226,9 +235,9 @@ const Team = () => {
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
+            </DialogContent>
+          )}
+        </Dialog>
       </main>
 
       <Footer />

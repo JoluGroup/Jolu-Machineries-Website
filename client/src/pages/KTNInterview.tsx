@@ -1,8 +1,11 @@
 // src/pages/KTNInterview.tsx
+import ResponsiveImage from "@/components/ResponsiveImage";
 import React from "react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import YouTubeEmbed from "@/components/YouTubeEmbed";
+import { media, visible } from "@/config/business";
 
 const KTNInterview = () => {
   return (
@@ -11,7 +14,7 @@ const KTNInterview = () => {
 
       {/* Hero Banner */}
       <div className="relative w-full h-72 md:h-[28rem] mb-12">
-        <img
+        <ResponsiveImage sizes="100vw" priority
           src="/lovable-uploads/ktn/ktnbanner.jpg"
           alt="KTN Interview Banner"
           className="w-full h-full object-cover rounded-b-2xl"
@@ -30,8 +33,9 @@ const KTNInterview = () => {
       </div>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-12 flex justify-center">
+      <main id="main-content" tabIndex={-1} className="container mx-auto px-4 py-12 flex justify-center">
         <div className="w-full max-w-3xl text-center">
+          {visible(media.ktnFeature) && (
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -39,10 +43,9 @@ const KTNInterview = () => {
             transition={{ duration: 0.8 }}
             className="text-lg md:text-xl text-gray-700 dark:text-gray-300 mb-10 leading-relaxed"
           >
-            Watch our exclusive feature on <span className="font-semibold">KTN</span>, 
-            where we shared insights about modern agricultural solutions and how{" "}
-            <span className="font-semibold">Jolu Machineries</span> is empowering farmers across Kenya.
+            {visible(media.ktnFeature)}
           </motion.p>
+          )}
 
           {/* Responsive embedded video */}
           <motion.div
@@ -52,15 +55,11 @@ const KTNInterview = () => {
             transition={{ duration: 0.8 }}
             className="relative w-full pb-[56.25%] mb-12 rounded-2xl overflow-hidden"
           >
-            <iframe
+            <YouTubeEmbed
               className="absolute top-0 left-0 w-full h-full"
-              src="https://www.youtube.com/embed/-jVldmfO1j8"
+              videoId="-jVldmfO1j8"
               title="Farm Mechanization || Farm Kenya"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            ></iframe>
+            />
           </motion.div>
 
           <motion.p
@@ -98,7 +97,7 @@ const KTNInterview = () => {
                 },
                 {
                   src: "/lovable-uploads/ktn/interview2.jpeg",
-                  alt: "Group photo after the KTN feature",
+                  alt: "Group photo after the KTN interview",
                 },
                 {
                   src: "/lovable-uploads/ktn/interview4.jpeg",
@@ -121,7 +120,7 @@ const KTNInterview = () => {
                   transition={{ duration: 0.7, delay: idx * 0.1 }}
                   className="relative group overflow-hidden rounded-2xl"
                 >
-                  <img
+                  <ResponsiveImage sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     src={img.src}
                     alt={img.alt}
                     className="w-full h-56 object-cover transform group-hover:scale-110 transition duration-500"
@@ -138,7 +137,7 @@ const KTNInterview = () => {
 
       {/* Call-to-Action Section */}
       <section className="relative w-full h-80 mt-0">
-        <img
+        <ResponsiveImage sizes="100vw"
           src="/lovable-uploads/ktn/hero-field.jpg"
           alt="Agriculture Background"
           className="w-full h-full object-cover"

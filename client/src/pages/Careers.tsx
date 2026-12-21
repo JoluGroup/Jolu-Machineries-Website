@@ -1,4 +1,5 @@
 // src/pages/Careers.tsx
+import ResponsiveImage from "@/components/ResponsiveImage";
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,26 +14,13 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
+import { emails, mailHref, visible } from "@/config/business";
+import RegistryLink from "@/components/RegistryLink";
 
 const Careers: React.FC = () => {
-  const metaTitle = "Careers at Jolu Group of Companies — Join Our Team";
-  const metaDescription =
-    "Discover exciting career opportunities at Jolu Group of Companies. Join a passionate, innovative, and purpose-driven team building Africa’s future in security, machinery, and sustainable enterprise.";
+  // Page title/description come from src/seo/routes.ts (M2-SEO-01).
 
   const [showScroll, setShowScroll] = useState(false);
-
-  useEffect(() => {
-    document.title = metaTitle;
-    let meta = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
-
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "description";
-      document.head.appendChild(meta);
-    }
-
-    meta.content = metaDescription;
-  }, [metaTitle, metaDescription]);
 
   useEffect(() => {
     const handleScroll = () => setShowScroll(window.scrollY > 300);
@@ -63,7 +51,7 @@ const Careers: React.FC = () => {
       ],
       deadline: "31st May 2026",
       image: "/lovable-uploads/careers/manager.png",
-      link: "mailto:info@jolumachineries.com?subject=Application%20for%20Director%20-%20Operations%20%26%20Head%20of%20Operations",
+      link: mailHref(visible(emails.general), "Application for Director - Operations & Head of Operations"),
     },
   ];
 
@@ -71,7 +59,7 @@ const Careers: React.FC = () => {
     <>
       <Header />
 
-      <main className="bg-[#F7FAF4] text-[#0B3D24] py-12">
+      <main id="main-content" tabIndex={-1} className="bg-[#F7FAF4] text-[#0B3D24] py-12">
         <div className="container mx-auto px-4 max-w-6xl">
           {/* Hero Section */}
           <section className="text-center mb-12">
@@ -97,7 +85,7 @@ const Careers: React.FC = () => {
               transition={{ duration: 0.7 }}
               className="mt-10"
             >
-              <img
+              <ResponsiveImage sizes="(min-width: 1280px) 1200px, 100vw" priority
                 src="/lovable-uploads/careers/hero.png"
                 alt="Careers at Jolu Group"
                className="w-full h-[650px] object-cover rounded-3xl shadow-2xl"
@@ -150,12 +138,12 @@ const Careers: React.FC = () => {
               <p className="text-center text-[#3F6F35]">
                 We&apos;re not hiring right now, but we&apos;d still love to hear from you — send
                 your CV to{" "}
-                <a
-                  href="mailto:info@jolumachineries.com"
+                <RegistryLink
+                  href={mailHref(visible(emails.general))}
                   className="text-[#0B3D24] font-medium underline"
                 >
-                  info@jolumachineries.com
-                </a>{" "}
+                  {visible(emails.general)}
+                </RegistryLink>{" "}
                 and we&apos;ll keep you in mind for future roles.
               </p>
             ) : (
@@ -176,7 +164,7 @@ const Careers: React.FC = () => {
                   >
                     {/* Image header */}
                     <div className="relative h-52">
-                      <img
+                      <ResponsiveImage sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         src={job.image}
                         alt={job.title}
                         className="absolute inset-0 w-full h-full object-cover"
@@ -250,7 +238,7 @@ const Careers: React.FC = () => {
 
                       {/* CTA pinned to bottom */}
                       <div className="mt-auto pt-2">
-                        <a
+                        <RegistryLink
                           href={job.link}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -262,7 +250,7 @@ const Careers: React.FC = () => {
                           >
                             Apply Now
                           </Button>
-                        </a>
+                        </RegistryLink>
                       </div>
                     </div>
                   </motion.article>
@@ -294,7 +282,7 @@ const Careers: React.FC = () => {
                     idx === 0 ? "md:row-span-2 h-56 md:h-full" : "h-56 md:h-full"
                   }`}
                 >
-                  <img
+                  <ResponsiveImage sizes="(min-width: 1024px) 25vw, 50vw"
                     src={img}
                     alt={`Life at Jolu ${idx + 1}`}
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
@@ -315,8 +303,8 @@ const Careers: React.FC = () => {
               We’re always looking for talented, passionate individuals to join our growing team.
             </p>
 
-            <a
-              href="mailto:info@jolumachineries.com?subject=Career%20Opportunities%20at%20Jolu"
+            <RegistryLink
+              href={mailHref(visible(emails.general), "Career Opportunities at Jolu")}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -326,7 +314,7 @@ const Careers: React.FC = () => {
               >
                 Send Your CV
               </Button>
-            </a>
+            </RegistryLink>
           </section>
         </div>
 

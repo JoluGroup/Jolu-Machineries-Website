@@ -5,10 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+import FieldError from "@/components/FieldError";
+import { errorProps, useSubmission } from "@/hooks/use-submission";
+import { missingSelections } from "@/lib/submit-feedback";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import { productOptions, countyOptions } from "@/data/options";
+import { emails, mailHref, officeTitle, phones, service, telHref, visible, visibleOffices, locations, waHref } from "@/config/business";
+import DirectEnquiry from "@/components/DirectEnquiry";
+import { FRONTEND_ONLY } from "@/lib/release-mode";
 
 type Form = {
   name: string;
@@ -21,9 +26,9 @@ type Form = {
 };
 
 const ContactSection = () => {
-  const { toast } = useToast();
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { isSubmitting, fieldErrors, clearFieldError, submit } = useSubmission();
+  const ID = "contact";
   const [formData, setFormData] = useState<Form>({
     name: "",
     email: "",
@@ -36,36 +41,25 @@ const ContactSection = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData((s) => ({ ...s, [e.target.name]: e.target.value }));
+    clearFieldError(e.target.name);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      const payload = {
-        ...formData,
-        productInterest: formData.productInterest || null,
-      };
-      await api.contact(payload);
-      toast({ title: "Message sent!", description: "We'll get back to you within 24 hours." });
-      setFormData({ name: "", email: "", phone: "", county: "", area: "", productInterest: "", message: "" });
-    } catch (err: any) {
-      toast({
-        title: "Failed to send",
-        description: err?.message || "Please check the fields and try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submit({
+      precheck: () => missingSelections(formData, ["county"]),
+      run: () => api.contact({ ...formData, productInterest: formData.productInterest || null }),
+      success: { title: "Message sent!" },
+      onStored: () => setFormData({ name: "", email: "", phone: "", county: "", area: "", productInterest: "", message: "" }),
+    });
   };
 
   const contactInfo = [
-    { icon: Mail, title: "Email", details: ["info@jolumachineries.com"], action: "Send Email" },
-    { icon: Phone, title: "Phone", details: ["+254 705 038 679 | +254 743 682 700"], action: "Call Now" },
-    { icon: MapPin, title: "Locations", details: ["Nairobi, Kenya", "Nakuru, Kenya", "Rongo, Migori"], action: "Get Directions" },
-    { icon: Clock, title: "Business Hours", details: ["Mon–Fri: 9:00–18:00", "Sat: 9:00-13:00", "Sun: Closed"], action: "Schedule Visit" },
-  ];
+    { icon: Mail, title: "Email", details: [visible(emails.general)].filter(Boolean) as string[], action: "Send Email" },
+    { icon: Phone, title: "Phone", details: [visible(phones.primary)?.display, visible(phones.secondary)?.display].filter(Boolean) as string[], action: "Call Now" },
+    { icon: MapPin, title: "Locations", details: visibleOffices().map((l) => officeTitle(l)), action: "Get Directions" },
+    { icon: Clock, title: "Office Hours", details: (visible(locations.hours) ?? []).map((r) => r.display), action: "Schedule Visit" },
+  ].filter((info) => info.details.length > 0);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -101,7 +95,7 @@ const ContactSection = () => {
                           <Button
                             variant="secondary"
                             className="w-full justify-start"
-                            onClick={() => window.open("tel:+254705038679")}
+                            onClick={() => { const href = telHref(visible(phones.primary)); if (href) window.open(href); }}
                           >
                             <Phone size={16} className="mr-2" /> Call Now
                           </Button>
@@ -110,21 +104,23 @@ const ContactSection = () => {
                           <Button
                             variant="secondary"
                             className="w-full justify-start"
-                            onClick={() => window.open("mailto:info@jolumachineries.com")}
+                            onClick={() => { const href = mailHref(visible(emails.general)); if (href) window.open(href); }}
                           >
                             <Mail size={16} className="mr-2" /> Email Us
                           </Button>
                         )}
                       </div>
-                      <div className="mt-2">
-                        <Button
-                          variant="secondary"
-                          className="w-full justify-start"
-                          onClick={() => window.open("https://wa.me/254743682700", "_blank")}
-                        >
-                          <MessageCircle size={16} className="mr-2" /> WhatsApp Chat
-                        </Button>
-                      </div>
+                      {waHref(visible(phones.primary)) && (
+                        <div className="mt-2">
+                          <Button
+                            variant="secondary"
+                            className="w-full justify-start"
+                            onClick={() => { const href = waHref(visible(phones.primary)); if (href) window.open(href, "_blank"); }}
+                          >
+                            <MessageCircle size={16} className="mr-2" /> WhatsApp Chat
+                          </Button>
+                        </div>
+                      )}
                       <div className="mt-2">
                         <Button
                           variant="secondary"
@@ -137,55 +133,79 @@ const ContactSection = () => {
                     </CardContent>
                   </Card>
                 ))}
+                {visible(service.support247) && (
+                  <Card className="product-card">
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <MessageCircle size={18} />
+                        <CardTitle className="text-xl">24/7 Customer Support</CardTitle>
+                      </div>
+                      <p className="text-muted-foreground">{visible(service.support247)}</p>
+                      <p className="mt-2 text-xs text-muted-foreground">Customer support availability. Office and showroom hours are listed under Office Hours.</p>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
 
               {/* Right: Form */}
               <div className="lg:col-span-2">
                 <Card className="product-card">
                   <CardHeader>
-                    <CardTitle>Send us a message</CardTitle>
+                    <CardTitle>{FRONTEND_ONLY ? "Contact us" : "Send us a message"}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    {FRONTEND_ONLY ? (
+                      <DirectEnquiry purpose="make an enquiry" product={null} idPrefix="contact" heading="Reach us directly" headingLevel={3} />
+                    ) : (
+                    <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isSubmitting}>
                       <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block mb-2 font-medium">Full Name *</label>
+                          <label htmlFor={`${ID}-name`} className="block mb-2 font-medium">Full Name *</label>
                           <Input
+                            id={`${ID}-name`}
                             name="name"
                             value={formData.name}
                             onChange={handleInputChange}
                             required
                             placeholder="Enter your full name"
+                            {...errorProps(fieldErrors, "name", ID)}
                           />
+                          <FieldError errors={fieldErrors} name="name" idPrefix={ID} />
                         </div>
                         <div>
-                          <label className="block mb-2 font-medium">Email Address *</label>
+                          <label htmlFor={`${ID}-email`} className="block mb-2 font-medium">Email Address *</label>
                           <Input
+                            id={`${ID}-email`}
                             name="email"
                             type="email"
                             value={formData.email}
                             onChange={handleInputChange}
                             required
                             placeholder="Enter your email"
+                            {...errorProps(fieldErrors, "email", ID)}
                           />
+                          <FieldError errors={fieldErrors} name="email" idPrefix={ID} />
                         </div>
                         <div>
-                          <label className="block mb-2 font-medium">Phone Number *</label>
+                          <label htmlFor={`${ID}-phone`} className="block mb-2 font-medium">Phone Number *</label>
                           <Input
+                            id={`${ID}-phone`}
                             name="phone"
                             value={formData.phone}
                             onChange={handleInputChange}
                             required
                             placeholder="+254 XXX XXX XXX"
+                            {...errorProps(fieldErrors, "phone", ID)}
                           />
+                          <FieldError errors={fieldErrors} name="phone" idPrefix={ID} />
                         </div>
                         <div>
-                          <label className="block mb-2 font-medium">County *</label>
+                          <label htmlFor={`${ID}-county`} className="block mb-2 font-medium">County *</label>
                           <Select
                             value={formData.county}
-                            onValueChange={(value) => setFormData((s) => ({ ...s, county: value }))}
+                            onValueChange={(value) => { setFormData((s) => ({ ...s, county: value })); clearFieldError("county"); }}
                           >
-                            <SelectTrigger aria-label="County">
+                            <SelectTrigger id={`${ID}-county`} aria-label="County" aria-required="true" {...errorProps(fieldErrors, "county", ID)}>
                               <SelectValue placeholder="Select County" />
                             </SelectTrigger>
                             <SelectContent className="max-h-60 overflow-y-auto">
@@ -196,24 +216,28 @@ const ContactSection = () => {
                               ))}
                             </SelectContent>
                           </Select>
+                          <FieldError errors={fieldErrors} name="county" idPrefix={ID} />
                         </div>
                         <div className="md:col-span-2">
-                          <label className="block mb-2 font-medium">Area/Town *</label>
+                          <label htmlFor={`${ID}-area`} className="block mb-2 font-medium">Area/Town *</label>
                           <Input
+                            id={`${ID}-area`}
                             name="area"
                             value={formData.area}
                             onChange={handleInputChange}
                             required
                             placeholder="e.g., Kilimani, Ruaka"
+                            {...errorProps(fieldErrors, "area", ID)}
                           />
+                          <FieldError errors={fieldErrors} name="area" idPrefix={ID} />
                         </div>
                         <div className="md:col-span-2">
-                          <label className="block mb-2 font-medium">Product Interest</label>
+                          <label htmlFor={`${ID}-productInterest`} className="block mb-2 font-medium">Product Interest</label>
                           <Select
                             value={formData.productInterest || ""}
                             onValueChange={(value) => setFormData((s) => ({ ...s, productInterest: value }))}
                           >
-                            <SelectTrigger aria-label="Product Interest">
+                            <SelectTrigger id={`${ID}-productInterest`} aria-label="Product Interest">
                               <SelectValue placeholder="Select product category" />
                             </SelectTrigger>
                             <SelectContent>
@@ -228,15 +252,18 @@ const ContactSection = () => {
                       </div>
 
                       <div>
-                        <label className="block mb-2 font-medium">Message *</label>
+                        <label htmlFor={`${ID}-message`} className="block mb-2 font-medium">Message *</label>
                         <Textarea
+                          id={`${ID}-message`}
                           name="message"
                           value={formData.message}
                           onChange={handleInputChange}
                           required
                           minLength={10}
                           placeholder="Tell us what you need..."
+                          {...errorProps(fieldErrors, "message", ID)}
                         />
+                        <FieldError errors={fieldErrors} name="message" idPrefix={ID} />
                       </div>
 
                       <Button type="submit" disabled={isSubmitting}>
@@ -247,77 +274,28 @@ const ContactSection = () => {
                         )}
                       </Button>
                     </form>
+                    )}
 
-                    {/* Maps Section */}
+                    {/* Offices: text addresses from the verified registry. Maps are withheld until each destination is verified
+                        against the owner-approved location (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01). */}
+                    {visibleOffices().length > 0 && (
                     <div className="mt-10 space-y-6">
                       <h3 className="text-xl font-semibold">Find Us</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Nairobi — location name only, intentionally map-free */}
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
+                        {visibleOffices().map((l) => (
+                        <div key={l.name} className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
                           <div className="flex items-start gap-2">
                             <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Head Office – Thome, Nairobi</h4>
+                            <div>
+                              <h4 className="font-medium">{officeTitle(l)}</h4>
+                              <p className="text-sm text-muted-foreground">{l.address}</p>
+                            </div>
                           </div>
                         </div>
-
-                        {/* Nakuru Map */}
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                          <div className="flex items-start gap-2 mb-3">
-                            <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Regional Office & Showroom – Nakuru, Kenya</h4>
-                          </div>
-                          <iframe
-                            title="Map showing Jolu Machineries Nakuru Regional Office & Showroom"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1328.126918773704!2d36.06425771376447!3d-0.29232555730089016!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x18298dc3daec4f73%3A0x9502bd597c8842f0!2sP357%2B5JP%2C%20Nakuru!5e0!3m2!1sen!2ske!4v1774359316918!5m2!1sen!2ske"
-                            width="100%"
-                            height="250"
-                            style={{ border: 0 }}
-                            allowFullScreen={true}
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            className="rounded-lg"
-                          ></iframe>
-                        </div>
-
-                        {/* Nakuru KFA Map */}
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                          <div className="flex items-start gap-2 mb-3">
-                            <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Office (Machineries & Security) – KFA Building, Nakuru</h4>
-                          </div>
-                          <iframe
-                            title="Map showing Jolu Machineries Nakuru branch (KFA Building)"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15958.37956243454!2d36.05669568715821!3d-0.28648409808689044!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182aa60a63f693e9%3A0xaba0a02d31f7b4d5!2sKFA%20Building%2C%20Nakuru!5e0!3m2!1sen!2ske!4v1723810622341!5m2!1sen!2ske"
-                            width="100%"
-                            height="250"
-                            style={{ border: 0 }}
-                            allowFullScreen={true}
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            className="rounded-lg"
-                          ></iframe>
-                        </div>
-
-                        {/* Rongo Map */}
-                        <div className="border border-slate-200 rounded-xl bg-card p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg">
-                          <div className="flex items-start gap-2 mb-3">
-                            <MapPin className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <h4 className="font-medium">Jolu Office - Quickfill Service Station – Rongo, Migori</h4>
-                          </div>
-                          <iframe
-                            title="Map showing Jolu Machineries Rongo/Migori branch"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.472100426641!2d34.606213499999996!3d-0.7548144999999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182b496e03a56399%3A0xc2ad096c1f16c391!2sQUICKFILL%20RONGO%20STATION!5e0!3m2!1sen!2ske!4v1774360053586!5m2!1sen!2ske"
-                            width="100%"
-                            height="250"
-                            style={{ border: 0 }}
-                            allowFullScreen={true}
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            className="rounded-lg"
-                          ></iframe>
-                        </div>
+                        ))}
                       </div>
                     </div>
+                    )}
                   </CardContent>
                 </Card>
               </div>
