@@ -115,11 +115,11 @@ test("no other module calls the backend directly (every request goes through lib
   assert.deepEqual(offenders, [])
 })
 
-test("production hero renders no statistics container while the figures are unconfirmed, and keeps its actions", async () => {
+test("production hero shows the owner-verified figures in one populated container and keeps its actions", async () => {
   const { default: H } = await bundle("src/components/Hero.tsx", "fo-hero", FO)
   const html = render(H)
-  assert.doesNotMatch(html, /Tractors Sold|Years Experience|Happy Customers/)
-  assert.doesNotMatch(html, /backdrop-blur-md rounded-2xl p-6 border border-primary-glow\/25/, "no empty stats frame")
+  for (const l of ["Tractors Sold", "Years Experience", "Happy Customers"]) assert.match(html, new RegExp(l))
+  assert.equal((html.match(/backdrop-blur-md rounded-2xl p-3 sm:p-6 border border-primary-glow\/25/g) || []).length, 1, "exactly one stats frame, populated")
   assert.match(html, /Browse Machinery Fleet/)
   assert.match(html, /href="https:\/\/wa\.me\/254705038679/)
 })
