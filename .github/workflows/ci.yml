@@ -15,9 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Server: Render production pins Node 20.14.0. Client: tests import .ts sources directly, which needs
+  # Server: the Render blueprint pins Node 20.19.0, the minimum for MongoDB driver 7 (RB-12). Client: tests import .ts sources directly, which needs
   # Node 22 type stripping (Node 20 fails those files at load); the client is built by Vercel, not Render.
-  NODE_VERSION: "20.14.0"
+  NODE_VERSION: "20.19.0"
   CLIENT_NODE_VERSION: "22"   # >= 22.18 required (type stripping on by default); setup-node resolves the latest 22.x
 
 jobs:
