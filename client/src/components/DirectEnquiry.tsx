@@ -56,7 +56,7 @@ const DirectEnquiry = ({ purpose, product, heading = "Talk to our team", idPrefi
     <div className="grid gap-3">
       {wa && (
         <a href={wa} target="_blank" rel="noopener noreferrer" data-testid="enquiry-whatsapp"
-          className={cn(actionBase, "h-14 bg-accent text-accent-foreground shadow-elegant hover:-translate-y-0.5 hover:brightness-105 motion-reduce:hover:translate-y-0")}>
+          className={cn(actionBase, "h-14 bg-accent text-[hsl(var(--primary-dark))] shadow-elegant hover:-translate-y-0.5 hover:brightness-105 motion-reduce:hover:translate-y-0")}>
           <MessageCircle size={20} aria-hidden="true" />
           <span>WhatsApp us{context ? " about this" : ""}</span>
         </a>
@@ -70,7 +70,7 @@ const DirectEnquiry = ({ purpose, product, heading = "Talk to our team", idPrefi
           </a>
         )}
         {mailWithBody && email && (
-          <a href={mailWithBody} data-testid="enquiry-email"
+          <a href={mailWithBody} data-testid="enquiry-email" aria-label={`Email ${email}`}
             className={cn(actionBase, "h-12 border min-w-0", page ? "border-white/30 bg-white/10 text-white hover:bg-white/20" : "border-border bg-secondary text-secondary-foreground hover:bg-secondary/70")}>
             <Mail size={18} aria-hidden="true" className="shrink-0" />
             <span className="truncate">Email us</span>

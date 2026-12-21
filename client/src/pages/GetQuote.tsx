@@ -48,7 +48,7 @@ const GetQuote = () => {
       <main id="main-content" tabIndex={-1} className="flex-grow bg-white dark:bg-zinc-900 text-black dark:text-white">
         <div className={FRONTEND_ONLY ? "max-w-6xl mx-auto px-4 py-10 md:py-14" : "max-w-3xl mx-auto p-6"}>
           <h1 className={FRONTEND_ONLY ? "text-4xl md:text-5xl font-bold mb-4 text-center text-primary" : "text-4xl font-bold mb-6 text-primary"}>Request a Quote</h1>
-          <p className={FRONTEND_ONLY ? "text-center text-muted-foreground mb-10 max-w-2xl mx-auto" : "text-muted-foreground mb-8"}>{FRONTEND_ONLY ? "Tell our team what you need and where you are, and they will advise you on the right machine and price." : "Tell us what you need and where you are. We'll send a tailored quote."}</p>
+          <p className={FRONTEND_ONLY ? "text-center text-muted-foreground mb-10 max-w-2xl mx-auto" : "text-muted-foreground mb-8"}>{FRONTEND_ONLY ? "Tell our team what you need and where you are." : "Tell us what you need and where you are. We'll send a tailored quote."}</p>
           {FRONTEND_ONLY ? (
             <DirectEnquiry purpose="request a quote" product={null} idPrefix="quote" heading="Get your quote" />
           ) : (
