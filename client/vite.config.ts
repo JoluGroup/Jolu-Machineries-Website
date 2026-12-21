@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { checkApiBaseForBuild } from "./src/lib/api-base-guard";
+import { isFrontendOnly } from "./src/lib/release-mode";
 
 // M2-CLAIMS-02: expose the deployment environment to the client bundle so production builds hide pending claims.
 // (Vite exposes VITE_* variables from process.env; Vercel provides VERCEL_ENV during builds.)
@@ -13,9 +14,9 @@ else if (process.env.VITE_DEPLOY_ENV === undefined) process.env.VITE_DEPLOY_ENV 
 // M2-QUOTE-01: fail Vercel production builds without a valid VITE_API_BASE; warn elsewhere.
 function assertApiBase(mode: string) {
   const env = { ...loadEnv(mode, __dirname, "VITE_"), ...process.env };
-  const check = checkApiBaseForBuild(env.VITE_API_BASE, process.env.VERCEL_ENV);
+  const check = checkApiBaseForBuild(env.VITE_API_BASE, process.env.VERCEL_ENV, isFrontendOnly(env.VITE_FRONTEND_ONLY));
   if (check.fatal) throw new Error(check.message);
-  if (!check.ok) console.warn(check.message);
+  if (check.message) console.warn(check.message);
 }
 
 export default defineConfig(({ command, mode }) => {

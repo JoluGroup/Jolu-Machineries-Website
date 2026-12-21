@@ -12,6 +12,8 @@ import { useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import { productOptions, countyOptions } from "@/data/options";
 import { emails, mailHref, officeTitle, phones, service, telHref, visible, visibleOffices, locations, waHref } from "@/config/business";
+import DirectEnquiry from "@/components/DirectEnquiry";
+import { FRONTEND_ONLY } from "@/lib/release-mode";
 
 type Form = {
   name: string;
@@ -149,9 +151,12 @@ const ContactSection = () => {
               <div className="lg:col-span-2">
                 <Card className="product-card">
                   <CardHeader>
-                    <CardTitle>Send us a message</CardTitle>
+                    <CardTitle>{FRONTEND_ONLY ? "Contact us" : "Send us a message"}</CardTitle>
                   </CardHeader>
                   <CardContent>
+                    {FRONTEND_ONLY ? (
+                      <DirectEnquiry purpose="make an enquiry" product={null} idPrefix="contact" />
+                    ) : (
                     <form onSubmit={handleSubmit} className="space-y-6" aria-busy={isSubmitting}>
                       <div className="grid md:grid-cols-2 gap-4">
                         <div>
@@ -269,6 +274,7 @@ const ContactSection = () => {
                         )}
                       </Button>
                     </form>
+                    )}
 
                     {/* Offices: text addresses from the verified registry. Maps are withheld until each destination is verified
                         against the owner-approved location (M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01). */}

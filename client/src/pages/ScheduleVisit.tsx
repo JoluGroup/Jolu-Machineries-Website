@@ -10,6 +10,8 @@ import { productOptions } from "@/data/options";
 import FieldError from "@/components/FieldError";
 import { errorProps, useSubmission } from "@/hooks/use-submission";
 import { missingSelections } from "@/lib/submit-feedback";
+import DirectEnquiry from "@/components/DirectEnquiry";
+import { FRONTEND_ONLY } from "@/lib/release-mode";
 
 type Form = {
   name: string;
@@ -72,6 +74,9 @@ export default function ScheduleVisit() {
             Book a hands-on demo or site visit with our specialists.
           </p>
 
+          {FRONTEND_ONLY ? (
+            <DirectEnquiry purpose="arrange a visit or demonstration" product={null} idPrefix="schedule" />
+          ) : (
           <form
             className="space-y-6 bg-zinc-100 dark:bg-zinc-800 p-6 rounded-2xl shadow-xl border border-zinc-200 dark:border-zinc-700"
             onSubmit={handleSubmit}
@@ -202,6 +207,7 @@ export default function ScheduleVisit() {
               {isSubmitting ? "Scheduling..." : "Schedule Visit"}
             </Button>
           </form>
+          )}
         </div>
       </main>
       <Footer />

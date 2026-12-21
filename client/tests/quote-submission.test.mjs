@@ -188,7 +188,7 @@ test("build guard: Vercel production fails without a valid VITE_API_BASE; previe
   }
   assert.equal(checkApiBaseForBuild("http://localhost:5000", "preview").fatal, false, "loopback is fine outside production")
   const vite = read("vite.config.ts")
-  assert.match(vite, /checkApiBaseForBuild\(env\.VITE_API_BASE, process\.env\.VERCEL_ENV\)/, "vite config uses the guard")
+  assert.match(vite, /checkApiBaseForBuild\(env\.VITE_API_BASE, process\.env\.VERCEL_ENV, isFrontendOnly\(env\.VITE_FRONTEND_ONLY\)\)/, "vite config uses the guard")
   assert.match(vite, /if \(check\.fatal\) throw new Error/)
   assert.match(vite, /if \(command === "build"\) assertApiBase\(mode\)/, "dev server is never blocked")
 })

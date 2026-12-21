@@ -16,6 +16,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { build } from "esbuild"
+import { loadEnv } from "vite"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > -1 ? process.argv[i + 1] : fallback }
@@ -51,6 +52,9 @@ export async function loadRenderer(deployEnv = process.env.VERCEL_ENV ?? "") {
   fs.mkdirSync(cache, { recursive: true })
   const outfile = path.join(cache, "entry-server.mjs")
   const env = { BASE_URL: "/", DEV: false, PROD: true, MODE: "production", SSR: true }
+  // The prerender must render exactly what the client bundle renders: Vite loads client/.env.production (e.g. the
+  // VITE_FRONTEND_ONLY release flag) for the bundle, so load it here too. Real process variables take precedence.
+  Object.assign(env, loadEnv("production", ROOT, "VITE_"))
   for (const [k, v] of Object.entries(process.env)) if (k.startsWith("VITE_")) env[k] = v
   // M2-CLAIMS-02: the prerendered HTML must apply the same claim policy as the client bundle for this deployment.
   env.VITE_DEPLOY_ENV = deployEnv

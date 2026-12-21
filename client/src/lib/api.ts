@@ -4,6 +4,8 @@
 // The API origin comes only from VITE_API_BASE and is validated: if it is missing or invalid, no request is sent
 // (there is deliberately no fallback URL).
 
+import { FRONTEND_ONLY } from "./release-mode"
+
 export type FieldName =
   | "name" | "email" | "phone" | "county" | "area" | "productInterest" | "message"
   | "preferredDate" | "preferredTime" | "product" | "notes"
@@ -45,7 +47,8 @@ function readEnvBase(): unknown {
   try { return import.meta.env.VITE_API_BASE } catch { return undefined }
 }
 
-export const API_BASE: string | null = resolveApiBase(readEnvBase())
+// Frontend-only release mode (lib/release-mode.ts): nothing may be sent, even if a VITE_API_BASE is present in the environment.
+export const API_BASE: string | null = FRONTEND_ONLY ? null : resolveApiBase(readEnvBase())
 
 /** Maps an HTTP status + parsed JSON body to an outcome. Exported for tests. */
 export function classifyResponse(status: number, body: unknown): SubmitOutcome {

@@ -10,6 +10,8 @@ import FieldError from "@/components/FieldError";
 import { errorProps, useSubmission } from "@/hooks/use-submission";
 import { missingSelections } from "@/lib/submit-feedback";
 import { productOptions, countyOptions } from "@/data/options";
+import DirectEnquiry from "@/components/DirectEnquiry";
+import { FRONTEND_ONLY } from "@/lib/release-mode";
 
 type Form = {
   name: string; email: string; phone: string;
@@ -47,6 +49,9 @@ const GetQuote = () => {
         <div className="max-w-3xl mx-auto p-6">
           <h1 className="text-4xl font-bold mb-6 text-primary">Request a Quote</h1>
           <p className="text-muted-foreground mb-8">Tell us what you need and where you are. We'll send a tailored quote.</p>
+          {FRONTEND_ONLY ? (
+            <DirectEnquiry purpose="request a quote" product={null} idPrefix="quote" />
+          ) : (
           <form onSubmit={handleSubmit} className="grid gap-6 text-left" aria-busy={isSubmitting}>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
@@ -105,6 +110,7 @@ const GetQuote = () => {
               </Button>
             </div>
           </form>
+          )}
         </div>
       </main>
       <Footer />

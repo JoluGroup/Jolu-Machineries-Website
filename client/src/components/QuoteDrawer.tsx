@@ -23,6 +23,8 @@ import { missingSelections } from "@/lib/submit-feedback";
 import { api } from "@/lib/api";
 import { countyOptions } from "@/data/options";
 import { matchProductInterest, productOptions } from "@/lib/quote-match";
+import DirectEnquiry from "@/components/DirectEnquiry";
+import { FRONTEND_ONLY } from "@/lib/release-mode";
 
 export type QuoteProduct = {
   name: string;
@@ -111,7 +113,7 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
         <SheetHeader>
           <SheetTitle>Request a Quote</SheetTitle>
           <SheetDescription>
-            Tell us what you need and where you are. We&apos;ll send a tailored quote.
+            {FRONTEND_ONLY ? "Reach our team directly for a tailored quote." : "Tell us what you need and where you are. We'll send a tailored quote."}
           </SheetDescription>
         </SheetHeader>
 
@@ -127,6 +129,9 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
           </div>
         )}
 
+        {FRONTEND_ONLY ? (
+          <DirectEnquiry purpose="request a quote" product={product?.name ?? null} idPrefix="drawer" />
+        ) : (
         <form onSubmit={handleSubmit} className="mt-4 grid gap-3 text-left" aria-busy={isSubmitting}>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
@@ -250,6 +255,7 @@ const QuoteDrawer = ({ trigger, product }: QuoteDrawerProps) => {
             {isSubmitting ? "Sending..." : "Request a Quote"}
           </Button>
         </form>
+        )}
       </SheetContent>
     </Sheet>
   );

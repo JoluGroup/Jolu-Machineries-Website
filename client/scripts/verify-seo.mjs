@@ -146,6 +146,15 @@ const nf = fs.readFileSync(path.join(out, "404.html"), "utf8")
 if (!/<meta name="robots" content="noindex/.test(headOf(nf)) || /rel="canonical"/.test(headOf(nf))) fail("404.html must be noindex without canonical")
 if (!/404/.test(text(bodyOf(nf)))) fail("404.html does not render the not-found page")
 
+// Frontend-only release (VITE_FRONTEND_ONLY in client/.env.production): no enquiry form may be prerendered, and no success
+// wording may appear, because no request can be sent.
+if (/^VITE_FRONTEND_ONLY=true$/m.test(fs.existsSync(".env.production") ? fs.readFileSync(".env.production", "utf8") : "")) {
+  for (const f of walk(out)) if (f.endsWith(".html")) {
+    const t = fs.readFileSync(f, "utf8")
+    if (/<form[\s>]/.test(t)) fail(`${path.relative(out, f)}: enquiry form prerendered in frontend-only mode`)
+    if (/Quote request sent|Message sent|Visit request sent/.test(t)) fail(`${path.relative(out, f)}: submission success wording in frontend-only mode`)
+  }
+}
 fs.rmSync(out, { recursive: true, force: true })
 if (errors.length) {
   console.error(`verify-seo: ${errors.length} problem(s)`)
