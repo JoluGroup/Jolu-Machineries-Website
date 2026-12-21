@@ -1,13 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { emails, phones, visible } from "@/config/business";
 import { Menu, X, Phone, Mail, MapPin, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import QuoteDrawer from "@/components/QuoteDrawer";
 import { cn } from "@/lib/utils";
 
+const headerPhones = [visible(phones.primary)?.display, visible(phones.secondary)?.display].filter(Boolean).join(" | ");
+
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   // Lightweight scroll state: deepen the glass + add a glow border past 20px.
   useEffect(() => {
@@ -16,6 +20,20 @@ const Header = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Mobile menu is a non-modal disclosure (no focus trap): Escape closes it and returns focus to its toggle.
+  // An open dialog (the quote drawer lives inside this menu) handles its own Escape first.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      setIsMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isMenuOpen]);
 
   const navItems = [
     { name: "Home", href: "/#home" },
@@ -27,7 +45,6 @@ const Header = () => {
       dropdown: true,
       items: [
         { name: "About Us", href: "/#about" },
-        { name: "Documents", href: "/#documents" },
       ],
     },
     {
@@ -52,6 +69,13 @@ const Header = () => {
   ];
 
   return (
+    <>
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+    >
+      Skip to main content
+    </a>
     <header
       className={cn(
         "sticky top-0 z-50 backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-300",
@@ -64,14 +88,18 @@ const Header = () => {
       <div className="bg-primary text-primary-foreground text-xs py-2">
         <div className="container mx-auto px-4 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-2">
-              <Phone size={14} />
-              <span>+254 705 038 679 | 0743 682 700</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Mail size={14} />
-              <span>info@jolumachineries.com</span>
-            </div>
+            {headerPhones && (
+              <div className="flex items-center space-x-2">
+                <Phone size={14} />
+                <span>{headerPhones}</span>
+              </div>
+            )}
+            {visible(emails.general) && (
+              <div className="flex items-center space-x-2">
+                <Mail size={14} />
+                <span>{visible(emails.general)}</span>
+              </div>
+            )}
           </div>
           <div className="hidden md:flex items-center space-x-2">
             <MapPin size={14} />
@@ -102,7 +130,7 @@ const Header = () => {
               "dropdown" in item ? (
                 <div key={item.name} className="relative group">
                   <button className="text-white/90 hover:text-primary-glow transition-colors">{item.name}</button>
-                  <div className="absolute left-0 mt-2 w-72 rounded-lg border border-primary-glow/30 bg-primary text-primary-foreground shadow-[0_16px_40px_-12px_hsl(var(--primary)/0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden py-1">
+                  <div className="absolute left-0 mt-2 w-72 rounded-lg border border-primary-glow/30 bg-primary text-primary-foreground shadow-[0_16px_40px_-12px_hsl(var(--primary)/0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-50 overflow-hidden py-1">
                     {(() => {
                       const hasSection = item.items.some((s) => "dropdown" in s);
                       return item.items.map((sub) =>
@@ -167,9 +195,12 @@ const Header = () => {
 
           {/* Mobile Menu Button */}
           <button
+            ref={menuButtonRef}
             className="min-[1140px]:hidden text-white"
             onClick={() => setIsMenuOpen((s) => !s)}
             aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
+            aria-controls={isMenuOpen ? "mobile-menu" : undefined}
           >
             {isMenuOpen ? <X /> : <Menu />}
           </button>
@@ -177,7 +208,7 @@ const Header = () => {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="min-[1140px]:hidden mt-4 space-y-2 text-white">
+          <div id="mobile-menu" className="min-[1140px]:hidden mt-4 space-y-2 text-white">
             {navItems.map((item) =>
               "dropdown" in item ? (
                 <details
@@ -254,6 +285,7 @@ const Header = () => {
         )}
       </div>
     </header>
+    </>
   );
 };
 

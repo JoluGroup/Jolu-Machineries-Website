@@ -19,6 +19,8 @@ import {
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { emails, locations, mailHref, officeTitle, visible } from "@/config/business";
+import RegistryLink from "@/components/RegistryLink";
 
 // Verified on the official JOLU Group channel (@jolugroupltd, Live tab):
 // "JOLU GROUP NAKURU REGIONAL OFFICE & SHOW ROOM---OFFICIAL LAUNCH",
@@ -45,26 +47,9 @@ const speakerVideoUrl = (name: string): string | null => {
 };
 
 const NakuruLaunch: React.FC = () => {
-  const metaTitle = "Jolu Group Nakuru Regional Offices & Showroom Grand Launch";
-  const metaDescription =
-    "Jolu Group officially launches its Nakuru Regional Offices and Showroom in Nakuru, marking a major milestone in regional expansion.";
+  // Page title/description come from src/seo/routes.ts (M2-SEO-01).
 
   const [showScroll, setShowScroll] = useState(false);
-
-  useEffect(() => {
-    document.title = metaTitle;
-    let meta = document.querySelector(
-      'meta[name="description"]'
-    ) as HTMLMetaElement | null;
-
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "description";
-      document.head.appendChild(meta);
-    }
-
-    meta.content = metaDescription;
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => setShowScroll(window.scrollY > 300);
@@ -124,7 +109,7 @@ const NakuruLaunch: React.FC = () => {
     <>
       <Header />
 
-      <main className="bg-background text-foreground">
+      <main id="main-content" tabIndex={-1} className="bg-background text-foreground">
         {/* Hero */}
         <section className="relative min-h-[75vh] flex items-center hero-gradient overflow-hidden">
           <ResponsiveImage sizes="100vw" priority
@@ -190,10 +175,12 @@ const NakuruLaunch: React.FC = () => {
                   alt="Jolu Group Nakuru showroom"
                   className="w-full rounded-xl object-cover shadow-lg"
                 />
-                <figcaption className="text-sm text-muted-foreground mt-2">
-                  Nakuru Regional Offices and Showroom — opposite Nakuru
-                  Athletics Club, along West Road.
-                </figcaption>
+                {/* The office address comes from the verified registry claim location.nakuru. */}
+                {visible(locations.nakuru) && (
+                  <figcaption className="text-sm text-muted-foreground mt-2">
+                    {officeTitle(visible(locations.nakuru)!)} — {visible(locations.nakuru)!.address}.
+                  </figcaption>
+                )}
               </figure>
 
               {/* Speeches */}
@@ -435,14 +422,14 @@ const NakuruLaunch: React.FC = () => {
                 <Button className="btn-quote">Request a Quote</Button>
               </Link>
 
-              <a href="mailto:info@jolumachineries.com">
+              <RegistryLink href={mailHref(visible(emails.general))}>
                 <Button
                   variant="outline"
                   className="border-primary-foreground text-primary-foreground bg-primary-foreground text-primary"
                 >
                   Email Us
                 </Button>
-              </a>
+              </RegistryLink>
             </div>
           </div>
         </section>

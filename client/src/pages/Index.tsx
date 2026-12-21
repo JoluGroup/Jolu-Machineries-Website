@@ -7,7 +7,6 @@ import Hero from "@/components/Hero";
 import CategoryJump from "@/components/CategoryJump";
 import ProductsSection from "@/components/ProductsSection";
 import AboutSection from "@/components/AboutSection";
-import DocumentsSection from "@/components/DocumentsSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
@@ -28,7 +27,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         {/* Each wrapper fades + slides up once as it scrolls into view (native IntersectionObserver).
             AboutSection keeps its own framer-motion entrance, so it is intentionally not wrapped. */}
@@ -39,9 +38,6 @@ const Index = () => {
           <ProductsSection />
         </Reveal>
         <AboutSection />
-        <Reveal>
-          <DocumentsSection />
-        </Reveal>
         <Reveal>
           <ContactSection />
         </Reveal>
