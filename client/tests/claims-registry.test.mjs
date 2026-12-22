@@ -54,17 +54,18 @@ test("every claim has an id, owner item C1-C20, a valid status and a recorded so
 })
 
 test("only owner-approved claims are verified (M2-INTEG-02 brand; M2-BUSINESS-AND-CATALOGUE-REMEDIATION-01 business information)", () => {
-  assert.deepEqual(reg.ALL_CLAIMS.filter((c) => c.status === "verified").map((c) => c.id), [
+  assert.deepEqual(reg.ALL_CLAIMS.filter((c) => c.status === "verified").map((c) => c.id).sort(), [
     "identity.legalName", "identity.displayName",
     "phone.primary", "phone.secondary", "phone.afterSales", "email.general",
     "location.nairobi", "location.nakuru", "location.migori", "location.hours",
-    "social.instagram", "social.tiktok", "social.facebook", "service.247",
-  ])
+    "social.instagram", "social.tiktok", "social.facebook", "service.247", "stats.homepage",
+  ].sort())
   assert.equal(reg.identity.displayName.value, "JOLU MACHINERIES")
   assert.match(reg.identity.displayName.source, /Owner directive M2-INTEG-02/)
   assert.equal(reg.identity.legalName.value, "Jolu Agricultural & Construction Machineries")
   // Every owner-approved claim records the approval it rests on.
-  for (const c of reg.ALL_CLAIMS.filter((c) => c.status === "verified" && c.id !== "identity.displayName")) assert.match(c.source, /Owner approval 2026-12-13/, c.id)
+  for (const c of reg.ALL_CLAIMS.filter((c) => c.status === "verified" && c.id !== "identity.displayName" && c.id !== "stats.homepage")) assert.match(c.source, /Owner approval 2026-12-13/, c.id)
+  assert.match(reg.stats.homepage.source, /Owner confirmation 2026-12-22/)
   // Not approved by the owner: stay pending or withheld.
   assert.equal(reg.identity.groupName.status, "pending")
   assert.equal(reg.emails.gmail.status, "unsupported")
@@ -86,10 +87,10 @@ test("visible(): verified and pending shown, unsupported never; forStructuredDat
 test("strict mode (VITE_CLAIMS_STRICT=true) hides pending claims from visible content too", async () => {
   const strict = await bundle("src/config/business.ts", "claims-registry-strict", { "import.meta.env.VITE_CLAIMS_STRICT": '"true"' })
   assert.equal(strict.STRICT, true)
-  assert.equal(strict.visible(strict.stats.homepage), undefined, "a pending claim is hidden in strict mode")
+  assert.equal(strict.visible(strict.stats.experience), undefined, "a pending claim is hidden in strict mode")
+  assert.equal(strict.visible(strict.stats.homepage)?.length, 3, "the owner-verified hero figures are shown in strict mode")
   assert.equal(strict.visible(strict.phones.primary)?.e164, "+254705038679", "a verified claim is still shown in strict mode")
-  assert.equal(strict.visible({ ...strict.stats.homepage, status: "verified" })?.length, 3)
-  assert.equal(reg.STRICT, false)
+    assert.equal(reg.STRICT, false)
 })
 
 test("owner decisions resolved the earlier conflicts: one Migori office, one public email, unapproved values withheld", () => {
@@ -105,7 +106,8 @@ test("owner decisions resolved the earlier conflicts: one Migori office, one pub
   assert.equal(reg.spareParts.stockBadges.status, "unsupported")
   assert.equal(reg.manufacturer.relationship.status, "unsupported")
   assert.deepEqual(reg.stats.homepage.value.map((s) => s.target), [500, 5, 480])
-  assert.equal(reg.stats.homepage.status, "pending")
+  assert.equal(reg.stats.homepage.status, "verified", "owner confirmed the hero figures on 2026-12-22")
+  assert.equal(reg.stats.experience.status, "pending", "the 5+ Years wording (C11) was not part of that confirmation")
 })
 
 test("no phone number, email address, wa.me or tel: literal exists outside the registry", () => {
@@ -203,7 +205,7 @@ test("strict mode degrades gracefully: no undefined or empty links, no empty con
     assert.doesNotMatch(html, /href="(undefined|null|)[?"]/, `${entry}: undefined/empty href`)
     assert.doesNotMatch(html, /(mailto|tel):(undefined)?[?"]|wa\.me\/undefined/, `${entry}: empty contact link`)
     assert.doesNotMatch(html, /<a(?=[\s>])(?![^>]*\shref=)[^>]*>/, `${entry}: anchor without href`)
-    for (const s of ["Tractors Sold", "Happy Customers", "within 24 hours", "KFA Building", "Quickfill", "jolumachineries@gmail.com", "info@jolugroup.com"]) assert.ok(!html.includes(s), `${entry}: pending or withheld ${s} shown in strict mode`)
+    for (const s of ["within 24 hours", "KFA Building", "Quickfill", "jolumachineries@gmail.com", "info@jolugroup.com"]) assert.ok(!html.includes(s), `${entry}: pending or withheld ${s} shown in strict mode`)
   }
 })
 
@@ -231,7 +233,7 @@ test("M2-CLAIMS-02: production builds hide every pending claim (prerender and cl
   for (const [entry, name] of [["src/components/Footer.tsx", "prod-footer"], ["src/components/Header.tsx", "prod-header"], ["src/components/Hero.tsx", "prod-hero"], ["src/components/AboutSection.tsx", "prod-about"], ["src/pages/KTNInterview.tsx", "prod-ktn"], ["src/pages/News.tsx", "prod-news"], ["src/components/ContactSection.tsx", "prod-contact"]]) {
     const { default: Comp } = await bundle(entry, name, prod)
     const html = render(Comp)
-    for (const s of ["Tractors Sold", "Happy Customers", "24/7 Support", "within 24 hours", "feature on KTN", "Richard Nyango", "Faith Cherotich", "Equity Bank Representative", "Key Client Testimonial", "Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "jolumachineries@gmail.com", "info@jolugroup.com", "Near KENGAS Rongo"]) assert.ok(!html.includes(s), `${entry}: pending "${s}" visible in production`)
+    for (const s of ["24/7 Support", "within 24 hours", "feature on KTN", "Richard Nyango", "Faith Cherotich", "Equity Bank Representative", "Key Client Testimonial", "Head Office – Thome", "Thome, Nairobi, Kenya", "KFA Building", "Quickfill", "jolumachineries@gmail.com", "info@jolugroup.com", "Near KENGAS Rongo"]) assert.ok(!html.includes(s), `${entry}: pending "${s}" visible in production`)
     assert.doesNotMatch(html, /href="(undefined|null|)[?"]/, `${entry}: broken link in production`)
   }
   const src = fs.readFileSync(path.join(ROOT, "vite.config.ts"), "utf8") + fs.readFileSync(path.join(ROOT, "scripts/prerender.mjs"), "utf8")
